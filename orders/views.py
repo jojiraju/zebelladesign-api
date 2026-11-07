@@ -77,7 +77,9 @@ class OrderRefund(APIView):
 
     def post(self, request, order_id):
         try:
-            services.issue_refund(request.user, order_id, request.data.get("amount"), request.data.get("reason", ""))
+            services.issue_refund(
+                request.user, order_id, request.data.get("amount"), request.data.get("reason", ""), request.data.get("idempotencyKey")
+            )
         except GatewayNotConfigured as exc:
             raise PaymentsNotConfigured() from exc
         except GatewayError as exc:

@@ -15,13 +15,19 @@ def _first_error(errors) -> str:
     """The first leaf message, prefixed with a readable field name."""
     if isinstance(errors, dict):
         for field, value in errors.items():
+            if not value:
+                continue
             text = _first_error(value)
-            if field in ("non_field_errors", "detail"):
+            # Items in a list are keyed by position, which means nothing to the person reading this.
+            if isinstance(field, int) or field in ("non_field_errors", "detail"):
                 return text
             return f"{field.replace('_', ' ').capitalize()}: {text}"
         return "Invalid request."
     if isinstance(errors, (list, tuple)):
-        return _first_error(errors[0]) if errors else "Invalid request."
+        for item in errors:
+            if item:
+                return _first_error(item)
+        return "Invalid request."
     return str(errors)
 
 

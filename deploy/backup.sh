@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Nightly backup of the database and uploaded files, sent off this server and kept for 14 days.
 # BACKUP_REMOTE is any rclone destination, such as b2:zebella-backups.
-set -euo pipefail
+set -Eeuo pipefail
 
 cd "$(dirname "$0")"
 set -a
@@ -26,6 +26,7 @@ if [[ -z "${BACKUP_REMOTE:-}" ]]; then
 fi
 
 mkdir -p "$WORK_DIR"
+chmod 700 "$WORK_DIR"
 "${COMPOSE[@]}" exec -T db pg_dump -U zebella -Fc zebella > "$WORK_DIR/db-$STAMP.dump"
 "${COMPOSE[@]}" exec -T api tar -C /app/media -czf - . > "$WORK_DIR/media-$STAMP.tar.gz"
 

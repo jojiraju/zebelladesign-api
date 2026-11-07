@@ -1,3 +1,4 @@
+from datetime import timedelta
 from hashlib import sha256
 
 from django.db import transaction
@@ -7,7 +8,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 from audit.service import record
 from catalog.models import Variant
 from catalog.services import adjust_stock
-from orders.gateway import GatewayError, GatewayNotConfigured, get_gateway
+from orders.gateway import GatewayError, GatewayNotConfigured, GatewayRejected, get_gateway
 from orders.models import Order, OrderNote, Refund
 
 NEXT_STATUS = {
@@ -90,54 +91,121 @@ def save_tracking(actor, order_id: str, carrier: str, tracking_number: str, url:
     return order
 
 
+# After this long, an attempt the provider has no record of never reached it.
+UNCONFIRMED_GIVE_UP = timedelta(minutes=15)
+UNCONFIRMED = ("initiated", "unknown")
+
+
 def _settle(order: Order) -> None:
-    """Marks an order refunded once Razorpay has processed refunds covering the whole total."""
+    """Marks an order refunded once the provider has processed refunds covering the whole total."""
     processed = sum(r.amount for r in order.refunds.all() if r.status == "processed")
     if order.total and processed >= order.total:
         order.payment_status = "refunded"
 
 
+def _gateway_key(order_id: str, attempt: str) -> str:
+    return sha256(f"{order_id}:{attempt}".encode()).hexdigest()[:32]
+
+
 @transaction.atomic
-def issue_refund(actor, order_id: str, amount, reason: str = "") -> Order:
-    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
-        raise ValidationError("Enter a refund amount above zero.")
-    # The lock is held across the gateway call, so a second refund waits and then sees this one.
+def _claim_attempt(actor, order_id: str, amount: int, reason: str, attempt: str):
+    """Records the attempt before any money moves. Returns the row, and whether the provider must be called."""
     order = lock_order(order_id)
+    key = _gateway_key(order.pk, attempt)
+    existing = order.refunds.filter(idempotency_key=key).first()
+    if existing:
+        if existing.amount != amount:
+            raise ValidationError("This refund attempt was for a different amount. Reload the order and try again.")
+        if existing.status == "failed":
+            raise ValidationError("This refund attempt failed. Reload the order and try again.")
+        return existing, existing.status in UNCONFIRMED
     if order.payment_status not in ("paid", "refund_pending"):
         raise ValidationError("Only a paid order can be refunded.")
     if not order.provider_payment_id:
         raise ValidationError("This order has no payment to refund.")
-    earlier = [r for r in order.refunds.all() if r.status != "failed"]
-    remaining = order.total - sum(r.amount for r in earlier)
+    # Attempts with an unknown outcome count: that money may already have gone.
+    remaining = order.total - sum(r.amount for r in order.refunds.all() if r.status != "failed")
     if amount > remaining:
         raise ValidationError("The refund is more than the amount left on this order.")
-    # Stable across retries of the same attempt, different for a later refund of the same amount.
-    key = sha256(f"{order.pk}:{amount}:{len(earlier)}".encode()).hexdigest()[:32]
+    row = Refund.objects.create(order=order, idempotency_key=key, amount=amount, status="initiated", reason=reason, actor=actor.email)
+    return row, True
+
+
+def issue_refund(actor, order_id: str, amount, reason: str, attempt: str) -> Order:
+    """
+    `attempt` identifies one press of the refund button: repeats of it can never pay out twice.
+
+    The row is committed before the provider is called and no lock is held during the call. A second
+    request waits for nothing, and sees this attempt counted against the remaining amount.
+    """
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+        raise ValidationError("Enter a refund amount above zero.")
+    if not isinstance(attempt, str) or not 8 <= len(attempt) <= 100:
+        raise ValidationError("This refund request is missing its attempt key. Reload the page and try again.")
     reason = str(reason or "")[:300]
-    result = get_gateway().refund(order.provider_payment_id, amount, key, {"orderId": order.pk, "reason": reason})
-    Refund.objects.create(
-        order=order, provider_refund_id=result.id, amount=amount, status=result.status, reason=reason, actor=actor.email
-    )
-    _settle(order)
-    order.save()
-    record(actor, "order.refund", order.pk, {"amount": amount, "status": result.status})
+    row, call = _claim_attempt(actor, order_id, amount, reason, attempt)
+    if not call:
+        return Order.objects.get(pk=order_id)
+    payment_id = Order.objects.values_list("provider_payment_id", flat=True).get(pk=order_id)
+    notes = {"orderId": order_id, "reason": reason, "refundKey": row.idempotency_key}
+    try:
+        result = get_gateway().refund(payment_id, amount, row.idempotency_key, notes)
+    except GatewayRejected:
+        row.delete()  # A definite no: no money moved, so there is nothing to record.
+        raise
+    except GatewayNotConfigured:
+        row.delete()
+        raise
+    except GatewayError as exc:
+        with transaction.atomic():
+            Refund.objects.filter(pk=row.pk).update(status="unknown")
+            record(actor, "order.refund", order_id, {"amount": amount, "status": "unknown"})
+        raise GatewayError(
+            "Razorpay did not confirm this refund, and it may still have gone through. "
+            "Open this order again shortly to see its status before retrying."
+        ) from exc
+    with transaction.atomic():
+        order = lock_order(order_id)
+        Refund.objects.filter(pk=row.pk).update(provider_refund_id=result.id, status=result.status)
+        _settle(order)
+        order.save()
+        record(actor, "order.refund", order.pk, {"amount": amount, "status": result.status})
     return order
 
 
+def _latest_status(gateway, payment_id: str, refund: Refund) -> tuple[str, str] | None:
+    """The provider's view of a refund as (status, id), or None when there is nothing new to apply."""
+    try:
+        if refund.status == "pending":
+            result = gateway.fetch_refund(payment_id, refund.provider_refund_id)
+        else:
+            result = gateway.find_refund(payment_id, refund.idempotency_key)
+    except (GatewayError, GatewayNotConfigured):
+        return None
+    if result is not None:
+        return result.status, result.id
+    if timezone.now() - refund.at > UNCONFIRMED_GIVE_UP:
+        return "failed", ""
+    return None
+
+
 def sync_pending_refunds(order_id: str) -> None:
-    """Asks the provider about pending refunds. Never raises: the order still loads if this fails."""
-    if not Refund.objects.filter(order_id=order_id, status="pending").exists():
+    """Asks the provider about unsettled refunds. Never raises: the order still loads if this fails."""
+    unsettled = list(Refund.objects.filter(order_id=order_id, status__in=("pending", *UNCONFIRMED)))
+    if not unsettled:
         return
     gateway = get_gateway()
+    payment_id = Order.objects.values_list("provider_payment_id", flat=True).get(pk=order_id)
+    # The provider is asked first, outside the lock, so a slow provider never blocks anyone else.
+    updates = [(r, _latest_status(gateway, payment_id, r)) for r in unsettled]
+    updates = [(r, u) for r, u in updates if u and (u[0] != r.status or (u[1] and u[1] != r.provider_refund_id))]
+    if not updates:
+        return
     with transaction.atomic():
         order = lock_order(order_id)
-        for refund in order.refunds.filter(status="pending"):
-            try:
-                result = gateway.fetch_refund(order.provider_payment_id, refund.provider_refund_id)
-            except (GatewayError, GatewayNotConfigured):
-                continue
-            if result.status != refund.status:
-                refund.status = result.status
-                refund.save(update_fields=["status"])
+        for refund, (status, provider_id) in updates:
+            refund.status = status
+            refund.provider_refund_id = provider_id or refund.provider_refund_id
+            refund.save(update_fields=["status", "provider_refund_id"])
         _settle(order)
         order.save()

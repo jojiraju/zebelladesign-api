@@ -7,7 +7,7 @@ def validate_runtime(*, debug: bool, secret_key: str, payments_backend: str) -> 
         raise ImproperlyConfigured("PAYMENTS_BACKEND must be razorpay or fake.")
     if debug:
         return
-    if not secret_key:
-        raise ImproperlyConfigured("SECRET_KEY must be set when DEBUG is off.")
+    if len(secret_key) < 32 or secret_key.startswith("generate-"):
+        raise ImproperlyConfigured("SECRET_KEY must be a long random value when DEBUG is off, not a placeholder.")
     if payments_backend == "fake":
         raise ImproperlyConfigured("PAYMENTS_BACKEND=fake is not allowed when DEBUG is off.")

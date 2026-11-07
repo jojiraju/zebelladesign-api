@@ -1,10 +1,11 @@
 import json
+import uuid
 from unittest import mock
 
 import pytest
 
 from audit.models import AuditLog
-from orders.gateway import GatewayError, GatewayNotConfigured, RazorpayGateway, RefundResult
+from orders.gateway import GatewayError, GatewayNotConfigured, GatewayRejected, RazorpayGateway, RefundResult
 from orders.models import Order, Refund
 from tests.conftest_orders import make_order
 
@@ -43,7 +44,7 @@ def admin(api_as):
 
 
 def refund(client, order, amount, reason="Damaged"):
-    return client.post(f"{URL}/{order.pk}/refund", {"amount": amount, "reason": reason})
+    return client.post(f"{URL}/{order.pk}/refund", {"amount": amount, "reason": reason, "idempotencyKey": uuid.uuid4().hex})
 
 
 @pytest.mark.parametrize("amount", ["", None, 0, -100, 10.5, "abc", True, "500"])
@@ -56,7 +57,7 @@ def test_bad_amounts_rejected_without_calling_gateway(admin, gw, amount):
 
 
 def test_missing_amount_rejected(admin, gw):
-    assert admin.post(f"{URL}/{make_order().pk}/refund", {}).status_code == 400
+    assert admin.post(f"{URL}/{make_order().pk}/refund", {"idempotencyKey": uuid.uuid4().hex}).status_code == 400
     assert gw.calls == []
 
 
@@ -105,7 +106,7 @@ def test_refund_pending_order_can_be_refunded(admin, gw):
 
 
 def test_gateway_error_is_502_and_stores_nothing(admin, gw):
-    gw.error = GatewayError("The refund amount is too high.")
+    gw.error = GatewayRejected("The refund amount is too high.")
     order = make_order()
     r = refund(admin, order, 1000)
     assert r.status_code == 502
@@ -133,23 +134,6 @@ def test_only_paid_orders_can_be_refunded(admin, gw, payment):
 def test_order_without_payment_id_rejected(admin, gw):
     assert refund(admin, make_order(with_payment_id=False), 100).status_code == 400
     assert gw.calls == []
-
-
-def test_retry_after_timeout_reuses_key(admin, gw):
-    order = make_order(total=100000)
-    gw.error = GatewayError("timed out")
-    refund(admin, order, 5000)
-    gw.error = None
-    refund(admin, order, 5000)
-    assert len(gw.keys) == 2
-    assert gw.keys[0] == gw.keys[1]
-
-
-def test_second_identical_partial_gets_new_key(admin, gw):
-    order = make_order(total=100000)
-    refund(admin, order, 5000)
-    refund(admin, order, 5000)
-    assert gw.keys[0] != gw.keys[1]
 
 
 def test_detail_syncs_pending_refund(admin, gw):

@@ -66,6 +66,8 @@ class Refund(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="refunds")
     provider_refund_id = models.CharField(max_length=100, blank=True)
+    # One per refund attempt, chosen by the panel. Empty only on seeded history.
+    idempotency_key = models.CharField(max_length=64, blank=True)
     amount = models.PositiveIntegerField()
     status = models.CharField(max_length=20)
     reason = models.CharField(max_length=300, blank=True)
@@ -74,3 +76,8 @@ class Refund(models.Model):
 
     class Meta:
         ordering = ["at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["order", "idempotency_key"], condition=~models.Q(idempotency_key=""), name="unique_refund_attempt_per_order"
+            )
+        ]

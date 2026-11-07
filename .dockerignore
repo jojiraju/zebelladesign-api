@@ -3,7 +3,8 @@
 .env
 db.sqlite3
 media
-__pycache__
+**/__pycache__
+deploy/backups
 .pytest_cache
 .seed-credentials
 deploy/.env

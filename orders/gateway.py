@@ -17,7 +17,11 @@ class RefundResult:
 
 
 class GatewayError(Exception):
-    """The provider refused the request or could not be reached."""
+    """The outcome is unknown: a timeout or server error, so the refund may still have gone through."""
+
+
+class GatewayRejected(GatewayError):
+    """The provider definitely refused the request, so no money moved."""
 
 
 class GatewayNotConfigured(Exception):
@@ -33,8 +37,10 @@ class RazorpayGateway:
     def _call(self, fn):
         try:
             data = fn()
-        except (razorpay.errors.BadRequestError, razorpay.errors.ServerError, razorpay.errors.GatewayError) as exc:
-            raise GatewayError(str(exc) or "Razorpay refused this request.") from exc
+        except razorpay.errors.BadRequestError as exc:
+            raise GatewayRejected(str(exc) or "Razorpay refused this request.") from exc
+        except (razorpay.errors.ServerError, razorpay.errors.GatewayError) as exc:
+            raise GatewayError(str(exc) or "Razorpay had a problem with this request.") from exc
         except requests.RequestException as exc:
             raise GatewayError("Could not reach Razorpay. Please try again.") from exc
         return RefundResult(id=data["id"], status=data["status"], amount=data.get("amount", 0))
@@ -54,6 +60,18 @@ class RazorpayGateway:
         client = self._client()
         return self._call(lambda: client.payment.fetch_refund_id(payment_id, refund_id, timeout=TIMEOUT_SECONDS))
 
+    def find_refund(self, payment_id: str, idempotency_key: str) -> RefundResult | None:
+        """Looks a refund up by the key in its notes, for attempts whose response never arrived."""
+        client = self._client()
+        try:
+            items = client.payment.fetch_multiple_refund(payment_id, {"count": 100}, timeout=TIMEOUT_SECONDS).get("items", [])
+        except (razorpay.errors.BadRequestError, razorpay.errors.ServerError, razorpay.errors.GatewayError, requests.RequestException) as exc:
+            raise GatewayError("Could not reach Razorpay.") from exc
+        for item in items:
+            if (item.get("notes") or {}).get("refundKey") == idempotency_key:
+                return RefundResult(id=item["id"], status=item["status"], amount=item.get("amount", 0))
+        return None
+
 
 class FakeGateway:
     """For local work with seeded orders. settings refuses it when DEBUG is off."""
@@ -63,6 +81,9 @@ class FakeGateway:
 
     def fetch_refund(self, payment_id: str, refund_id: str) -> RefundResult:
         return RefundResult(id=refund_id, status="processed", amount=0)
+
+    def find_refund(self, payment_id: str, idempotency_key: str) -> RefundResult | None:
+        return None
 
 
 def get_gateway():

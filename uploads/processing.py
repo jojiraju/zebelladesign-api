@@ -32,7 +32,7 @@ def process_image(file) -> ContentFile:
         img.save(out, "WEBP", quality=82)
     except ValidationError:
         raise
-    except (UnidentifiedImageError, OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
+    except (UnidentifiedImageError, OSError, ValueError, SyntaxError, RuntimeError, Image.DecompressionBombError) as exc:
         raise ValidationError(BAD_IMAGE) from exc
     return ContentFile(out.getvalue())
 
