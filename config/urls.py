@@ -6,6 +6,8 @@ urlpatterns = [
     path("api/", include("core.urls")),
     path("api/auth/", include("accounts.urls_auth")),
     path("api/admin/", include("accounts.urls_admin")),
+    path("api/admin/", include("audit.urls")),
+    path("api/admin/", include("uploads.urls")),
 ]
 
 if settings.DEBUG:
