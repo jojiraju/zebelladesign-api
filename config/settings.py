@@ -34,6 +34,8 @@ INSTALLED_APPS = [
     "corsheaders",
     "core",
     "accounts",
+    "audit",
+    "uploads",
 ]
 
 MIDDLEWARE = [

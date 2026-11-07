@@ -2,6 +2,7 @@ from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
 from accounts.models import User
+from audit.service import record
 
 
 @transaction.atomic
@@ -16,4 +17,5 @@ def set_role(actor: User, target: User, role: str | None) -> User:
         raise ValidationError("This is the last administrator, so their role can't be removed.")
     target.role = role
     target.save(update_fields=["role"])
+    record(actor, "user.role", str(target.pk), {"role": role})
     return target
