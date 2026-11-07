@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 import pytest
+from django.utils import timezone
 
 from audit.models import AuditLog
 from content.models import ContentDocument, NewsletterSubscriber
@@ -87,7 +90,7 @@ def test_testimonial_defaults(editor):
 
 
 def test_newsletter_read_only_newest_first(api_as):
-    NewsletterSubscriber.objects.create(email="old@x.com", source="footer")
+    NewsletterSubscriber.objects.create(email="old@x.com", source="footer", created_at=timezone.now() - timedelta(minutes=1))
     NewsletterSubscriber.objects.create(email="new@x.com")
     client = api_as("admin")
     r = client.get("/api/admin/newsletter")

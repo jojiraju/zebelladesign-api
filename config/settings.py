@@ -3,7 +3,7 @@ from pathlib import Path
 
 import environ
 
-from config.checks import validate_runtime
+from config.checks import validate_database, validate_runtime
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -54,7 +54,8 @@ AUTH_USER_MODEL = "accounts.User"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 APPEND_SLASH = False
 
-DATABASES = {"default": env.db("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")}
+validate_database(env("DATABASE_URL", default=""))
+DATABASES = {"default": env.db("DATABASE_URL")}
 
 CACHE_DIR = env("CACHE_DIR", default="")
 CACHES = {

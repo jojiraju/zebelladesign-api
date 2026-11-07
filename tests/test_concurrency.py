@@ -1,16 +1,10 @@
 import threading
 
 import pytest
-from django.db import connection, connections
+from django.db import connections
 from rest_framework.exceptions import ValidationError
 
-pytestmark = [pytest.mark.postgres, pytest.mark.django_db(transaction=True)]
-
-
-@pytest.fixture(autouse=True)
-def _postgres_only():
-    if connection.vendor != "postgresql":
-        pytest.skip("Needs PostgreSQL row locks")
+pytestmark = pytest.mark.django_db(transaction=True)
 
 
 def run_parallel(*fns):

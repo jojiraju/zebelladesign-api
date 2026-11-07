@@ -1,6 +1,14 @@
 from django.core.exceptions import ImproperlyConfigured
 
 
+def validate_database(url: str) -> None:
+    """Row locks protect stock and refunds, so every environment runs on PostgreSQL."""
+    if not url.startswith(("postgres://", "postgresql://")):
+        raise ImproperlyConfigured(
+            "DATABASE_URL must point at PostgreSQL, for example postgres://zebella:zebella@localhost:5432/zebella."
+        )
+
+
 def validate_runtime(*, debug: bool, secret_key: str, payments_backend: str) -> None:
     """Refuse to start with settings that are only safe for local development."""
     if payments_backend not in {"razorpay", "fake"}:

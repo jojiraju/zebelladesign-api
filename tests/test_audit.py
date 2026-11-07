@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 import pytest
 from django.db import transaction
+from django.utils import timezone
 
 from accounts.models import User
 from audit.models import AuditLog
@@ -26,6 +29,7 @@ def test_list_is_newest_first_with_expected_fields(api_as, make_user):
     u = make_user(role="admin", email="a@x.com")
     record(u, "first", "t")
     record(u, "second", "t")
+    AuditLog.objects.filter(action="first").update(created_at=timezone.now() - timedelta(minutes=1))
     r = api_as(user=u).get("/api/admin/audit-logs")
     assert r.status_code == 200
     assert r.data["count"] == 2

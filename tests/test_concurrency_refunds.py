@@ -1,16 +1,9 @@
 import pytest
-from django.db import connection
 
 from tests.conftest_orders import make_order
 from tests.test_concurrency import run_parallel
 
-pytestmark = [pytest.mark.postgres, pytest.mark.django_db(transaction=True)]
-
-
-@pytest.fixture(autouse=True)
-def _postgres_only():
-    if connection.vendor != "postgresql":
-        pytest.skip("Needs PostgreSQL row locks")
+pytestmark = pytest.mark.django_db(transaction=True)
 
 
 def test_simultaneous_full_refunds(make_user, settings):
