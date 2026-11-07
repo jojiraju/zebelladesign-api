@@ -1,0 +1,9 @@
+.venv
+.git
+.env
+db.sqlite3
+media
+__pycache__
+.pytest_cache
+.seed-credentials
+deploy/.env

@@ -1,0 +1,38 @@
+# TLS_MODE=auto gets real certificates. TLS_MODE=local uses a private CA for testing on this machine.
+(tls_auto) {
+}
+
+(tls_local) {
+	tls internal
+}
+
+{$API_DOMAIN} {
+	import tls_{$TLS_MODE:auto}
+	encode gzip
+
+	handle /media/* {
+		root * /srv
+		header X-Content-Type-Options nosniff
+		header Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox"
+		header Cache-Control "public, max-age=2592000"
+		file_server
+	}
+
+	handle {
+		request_body {
+			max_size 60MB
+		}
+		reverse_proxy api:8000
+	}
+}
+
+{$ADMIN_DOMAIN} {
+	import tls_{$TLS_MODE:auto}
+	encode gzip
+	root * /srv/admin
+	header X-Content-Type-Options nosniff
+	header X-Frame-Options DENY
+	header Referrer-Policy strict-origin-when-cross-origin
+	try_files {path} /index.html
+	file_server
+}

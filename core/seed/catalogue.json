@@ -1,0 +1,849 @@
+{
+ "colors": {
+  "leaf": {
+   "name": "Leaf Green",
+   "hex": "#3F7A4F"
+  },
+  "maroon": {
+   "name": "Deep Maroon",
+   "hex": "#6E1F2E"
+  },
+  "royal": {
+   "name": "Royal Blue",
+   "hex": "#274690"
+  },
+  "olive": {
+   "name": "Olive",
+   "hex": "#6B6B2F"
+  },
+  "black": {
+   "name": "Black",
+   "hex": "#1F1C1D"
+  },
+  "red": {
+   "name": "Red",
+   "hex": "#B3202B"
+  },
+  "blush": {
+   "name": "Blush Pink",
+   "hex": "#E3A5B2"
+  },
+  "mustard": {
+   "name": "Mustard",
+   "hex": "#C9962B"
+  },
+  "teal": {
+   "name": "Teal",
+   "hex": "#1F7A7A"
+  },
+  "wine": {
+   "name": "Wine",
+   "hex": "#7A2B4A"
+  },
+  "ivory": {
+   "name": "Ivory",
+   "hex": "#EFE3D3"
+  },
+  "rose": {
+   "name": "Dusty Rose",
+   "hex": "#B96E7C"
+  },
+  "navy": {
+   "name": "Navy",
+   "hex": "#1E2A52"
+  },
+  "mint": {
+   "name": "Mint",
+   "hex": "#8FC9AE"
+  }
+ },
+ "categories": [
+  {
+   "slug": "anarkalis",
+   "name": "Anarkalis",
+   "description": "Floor-sweeping flares with fitted bodices and fine trims."
+  },
+  {
+   "slug": "frocks",
+   "name": "Frocks",
+   "description": "Playful, twirl-ready frocks for festive days and evenings."
+  },
+  {
+   "slug": "salwar-sets",
+   "name": "Salwar Sets",
+   "description": "Comfortable kurta, salwar and dupatta sets for every day."
+  },
+  {
+   "slug": "cord-sets",
+   "name": "Cord Sets",
+   "description": "Coordinated tops and bottoms, easy to wear and easy to style."
+  },
+  {
+   "slug": "gowns",
+   "name": "Gowns",
+   "description": "Statement gowns for weddings, receptions and celebrations."
+  }
+ ],
+ "collections": [
+  {
+   "slug": "christmas-collection",
+   "name": "Christmas Collection",
+   "description": "Reds, greens and gold — festive silhouettes for the holiday season.",
+   "featured": true
+  },
+  {
+   "slug": "top-bottom-sets",
+   "name": "Top & Bottom Sets",
+   "description": "Matching sets that are effortless to wear and easy to gift.",
+   "featured": true
+  },
+  {
+   "slug": "frocks",
+   "name": "Frocks",
+   "description": "Twirl-worthy frocks in joyful colours and soft fabrics."
+  },
+  {
+   "slug": "salwar-sets",
+   "name": "Salwar Sets",
+   "description": "Classic kurta and salwar sets with modern details."
+  },
+  {
+   "slug": "festive-wear",
+   "name": "Festive Wear",
+   "description": "Embroidered, trimmed and made for celebrations."
+  },
+  {
+   "slug": "signature-collection",
+   "name": "Signature Collection",
+   "description": "Our most-loved designs, refined season after season.",
+   "featured": true
+  }
+ ],
+ "products": [
+  {
+   "slug": "panel-anarkali-leaf-green",
+   "name": "Panel Anarkali",
+   "code": "ZB-AN-101",
+   "cat": "anarkalis",
+   "cols": [
+    "festive-wear",
+    "signature-collection"
+   ],
+   "sil": "anarkali",
+   "colors": [
+    "leaf",
+    "maroon",
+    "royal"
+   ],
+   "pattern": "floral",
+   "mrp": 3999,
+   "sale": 3199,
+   "flags": "bf",
+   "fabric": "Cotton silk",
+   "desc": "A panelled anarkali with a fitted bodice, flowing flare and a gold hem trim. Comes with a matching dupatta.",
+   "sold": 182
+  },
+  {
+   "slug": "embroidered-anarkali-deep-maroon",
+   "name": "Embroidered Anarkali",
+   "code": "ZB-AN-102",
+   "cat": "anarkalis",
+   "cols": [
+    "festive-wear",
+    "signature-collection"
+   ],
+   "sil": "anarkali",
+   "colors": [
+    "maroon",
+    "wine",
+    "navy"
+   ],
+   "pattern": "dots",
+   "mrp": 4499,
+   "sale": 3599,
+   "flags": "f",
+   "fabric": "Georgette",
+   "desc": "Hand-finished embroidery across the yoke and a swirling georgette flare — made for evenings that matter.",
+   "sold": 140
+  },
+  {
+   "slug": "floral-anarkali-royal-blue",
+   "name": "Floral Anarkali",
+   "code": "ZB-AN-103",
+   "cat": "anarkalis",
+   "cols": [
+    "festive-wear"
+   ],
+   "sil": "anarkali",
+   "colors": [
+    "royal",
+    "teal",
+    "rose"
+   ],
+   "pattern": "floral",
+   "mrp": 3499,
+   "flags": "n",
+   "fabric": "Rayon",
+   "desc": "Printed florals on a soft rayon base with three-quarter sleeves and a relaxed, twirl-ready flare.",
+   "sold": 64
+  },
+  {
+   "slug": "flared-anarkali-set-olive",
+   "name": "Flared Anarkali Set",
+   "code": "ZB-AN-104",
+   "cat": "anarkalis",
+   "cols": [
+    "festive-wear"
+   ],
+   "sil": "anarkali",
+   "colors": [
+    "olive",
+    "mustard",
+    "black"
+   ],
+   "pattern": "plain",
+   "mrp": 3799,
+   "sale": 2999,
+   "flags": "",
+   "fabric": "Cotton blend",
+   "desc": "A clean, modern anarkali in earthy tones with contrast piping and a coordinated dupatta.",
+   "sold": 58
+  },
+  {
+   "slug": "gota-anarkali-mustard",
+   "name": "Gota Anarkali",
+   "code": "ZB-AN-105",
+   "cat": "anarkalis",
+   "cols": [
+    "festive-wear",
+    "signature-collection"
+   ],
+   "sil": "anarkali",
+   "colors": [
+    "mustard",
+    "red",
+    "blush"
+   ],
+   "pattern": "stripes",
+   "mrp": 4299,
+   "flags": "nb",
+   "fabric": "Chanderi",
+   "desc": "Gota-work border on lightweight chanderi, with a gently structured silhouette.",
+   "sold": 97
+  },
+  {
+   "slug": "christmas-velvet-frock-red",
+   "name": "Christmas Velvet Frock",
+   "code": "ZB-FR-201",
+   "cat": "frocks",
+   "cols": [
+    "christmas-collection",
+    "frocks"
+   ],
+   "sil": "frock",
+   "colors": [
+    "red",
+    "leaf"
+   ],
+   "pattern": "plain",
+   "mrp": 2499,
+   "sale": 1999,
+   "flags": "nbf",
+   "fabric": "Soft velvet",
+   "desc": "A velvet frock with puff sleeves, a satin bow and a full skirt — the centrepiece of the Christmas edit.",
+   "sold": 211
+  },
+  {
+   "slug": "bow-frock-black",
+   "name": "Bow Frock",
+   "code": "ZB-FR-202",
+   "cat": "frocks",
+   "cols": [
+    "frocks",
+    "christmas-collection"
+   ],
+   "sil": "frock",
+   "colors": [
+    "black",
+    "red",
+    "navy"
+   ],
+   "pattern": "dots",
+   "mrp": 2199,
+   "flags": "b",
+   "fabric": "Crepe",
+   "desc": "A flattering fit-and-flare frock with a waist bow and a playful polka print.",
+   "sold": 156
+  },
+  {
+   "slug": "tiered-frock-blush-pink",
+   "name": "Tiered Frock",
+   "code": "ZB-FR-203",
+   "cat": "frocks",
+   "cols": [
+    "frocks"
+   ],
+   "sil": "frock",
+   "colors": [
+    "blush",
+    "mint",
+    "ivory"
+   ],
+   "pattern": "floral",
+   "mrp": 1999,
+   "sale": 1599,
+   "flags": "n",
+   "fabric": "Cotton voile",
+   "desc": "Light, airy tiers in cotton voile — comfortable for long days and warm weather.",
+   "sold": 73
+  },
+  {
+   "slug": "polka-frock-navy",
+   "name": "Polka Frock",
+   "code": "ZB-FR-204",
+   "cat": "frocks",
+   "cols": [
+    "frocks"
+   ],
+   "sil": "frock",
+   "colors": [
+    "navy",
+    "wine"
+   ],
+   "pattern": "dots",
+   "mrp": 2299,
+   "flags": "",
+   "fabric": "Crepe",
+   "desc": "A classic polka-dot frock with a nipped waist and a swishy skirt.",
+   "sold": 41
+  },
+  {
+   "slug": "festive-frock-leaf-green",
+   "name": "Festive Frock",
+   "code": "ZB-FR-205",
+   "cat": "frocks",
+   "cols": [
+    "christmas-collection",
+    "frocks"
+   ],
+   "sil": "frock",
+   "colors": [
+    "leaf",
+    "red"
+   ],
+   "pattern": "stripes",
+   "mrp": 2599,
+   "sale": 2099,
+   "flags": "n",
+   "fabric": "Satin blend",
+   "desc": "Rich green with gold stripes and a bow — dressed up for the holidays.",
+   "sold": 88
+  },
+  {
+   "slug": "cotton-salwar-set-blush",
+   "name": "Cotton Salwar Set",
+   "code": "ZB-SW-301",
+   "cat": "salwar-sets",
+   "cols": [
+    "salwar-sets",
+    "top-bottom-sets"
+   ],
+   "sil": "salwar",
+   "colors": [
+    "blush",
+    "mint",
+    "mustard"
+   ],
+   "pattern": "floral",
+   "mrp": 2799,
+   "sale": 2199,
+   "flags": "bf",
+   "fabric": "Pure cotton",
+   "desc": "A breathable cotton kurta with straight salwar and a printed dupatta — an everyday favourite.",
+   "sold": 240
+  },
+  {
+   "slug": "chanderi-salwar-set-teal",
+   "name": "Chanderi Salwar Set",
+   "code": "ZB-SW-302",
+   "cat": "salwar-sets",
+   "cols": [
+    "salwar-sets",
+    "signature-collection"
+   ],
+   "sil": "salwar",
+   "colors": [
+    "teal",
+    "wine",
+    "olive"
+   ],
+   "pattern": "plain",
+   "mrp": 3299,
+   "flags": "f",
+   "fabric": "Chanderi",
+   "desc": "Subtle sheen, clean lines and a mulmul dupatta — easy elegance for work or festivities.",
+   "sold": 118
+  },
+  {
+   "slug": "striped-salwar-set-royal-blue",
+   "name": "Striped Salwar Set",
+   "code": "ZB-SW-303",
+   "cat": "salwar-sets",
+   "cols": [
+    "salwar-sets"
+   ],
+   "sil": "salwar",
+   "colors": [
+    "royal",
+    "red"
+   ],
+   "pattern": "stripes",
+   "mrp": 2599,
+   "flags": "n",
+   "fabric": "Cotton blend",
+   "desc": "Fine vertical stripes with contrast piping and a coordinated dupatta.",
+   "sold": 52
+  },
+  {
+   "slug": "printed-salwar-set-mustard",
+   "name": "Printed Salwar Set",
+   "code": "ZB-SW-304",
+   "cat": "salwar-sets",
+   "cols": [
+    "salwar-sets",
+    "top-bottom-sets"
+   ],
+   "sil": "salwar",
+   "colors": [
+    "mustard",
+    "leaf"
+   ],
+   "pattern": "dots",
+   "mrp": 2399,
+   "sale": 1899,
+   "flags": "",
+   "fabric": "Cotton",
+   "desc": "A cheerful printed set in soft cotton, easy to wash and easy to wear.",
+   "sold": 67
+  },
+  {
+   "slug": "festive-salwar-set-maroon",
+   "name": "Festive Salwar Set",
+   "code": "ZB-SW-305",
+   "cat": "salwar-sets",
+   "cols": [
+    "salwar-sets",
+    "festive-wear"
+   ],
+   "sil": "salwar",
+   "colors": [
+    "maroon",
+    "navy"
+   ],
+   "pattern": "floral",
+   "mrp": 3599,
+   "sale": 2899,
+   "flags": "b",
+   "fabric": "Silk blend",
+   "desc": "A silk-blend set with delicate floral work and a flowing dupatta for festive days.",
+   "sold": 133
+  },
+  {
+   "slug": "co-ord-set-olive",
+   "name": "Co-ord Set",
+   "code": "ZB-CS-401",
+   "cat": "cord-sets",
+   "cols": [
+    "top-bottom-sets",
+    "signature-collection"
+   ],
+   "sil": "cordset",
+   "colors": [
+    "olive",
+    "black",
+    "ivory"
+   ],
+   "pattern": "plain",
+   "mrp": 2999,
+   "sale": 2399,
+   "flags": "bf",
+   "fabric": "Linen blend",
+   "desc": "A cropped top with wide-leg trousers in a breathable linen blend. Mix, match or wear together.",
+   "sold": 175
+  },
+  {
+   "slug": "floral-cord-set-blush",
+   "name": "Floral Cord Set",
+   "code": "ZB-CS-402",
+   "cat": "cord-sets",
+   "cols": [
+    "top-bottom-sets"
+   ],
+   "sil": "cordset",
+   "colors": [
+    "blush",
+    "mint"
+   ],
+   "pattern": "floral",
+   "mrp": 2799,
+   "flags": "n",
+   "fabric": "Cotton voile",
+   "desc": "Soft florals in a relaxed fit — an easy two-piece for brunches and holidays.",
+   "sold": 49
+  },
+  {
+   "slug": "striped-cord-set-royal-blue",
+   "name": "Striped Cord Set",
+   "code": "ZB-CS-403",
+   "cat": "cord-sets",
+   "cols": [
+    "top-bottom-sets"
+   ],
+   "sil": "cordset",
+   "colors": [
+    "royal",
+    "red"
+   ],
+   "pattern": "stripes",
+   "mrp": 2699,
+   "sale": 2199,
+   "flags": "",
+   "fabric": "Cotton",
+   "desc": "Crisp stripes, a relaxed crop and high-waist trousers.",
+   "sold": 38
+  },
+  {
+   "slug": "festive-cord-set-wine",
+   "name": "Festive Cord Set",
+   "code": "ZB-CS-404",
+   "cat": "cord-sets",
+   "cols": [
+    "top-bottom-sets",
+    "festive-wear",
+    "christmas-collection"
+   ],
+   "sil": "cordset",
+   "colors": [
+    "wine",
+    "leaf",
+    "black"
+   ],
+   "pattern": "dots",
+   "mrp": 3499,
+   "sale": 2799,
+   "flags": "nf",
+   "fabric": "Crepe",
+   "desc": "A festive two-piece with subtle shimmer — dress it up with statement earrings.",
+   "sold": 82
+  },
+  {
+   "slug": "linen-cord-set-ivory",
+   "name": "Linen Cord Set",
+   "code": "ZB-CS-405",
+   "cat": "cord-sets",
+   "cols": [
+    "top-bottom-sets"
+   ],
+   "sil": "cordset",
+   "colors": [
+    "ivory",
+    "mustard"
+   ],
+   "pattern": "plain",
+   "mrp": 3199,
+   "flags": "",
+   "fabric": "Pure linen",
+   "desc": "Natural linen in a clean cut — a timeless set for warm days.",
+   "sold": 29
+  },
+  {
+   "slug": "satin-gown-wine",
+   "name": "Satin Gown",
+   "code": "ZB-GN-501",
+   "cat": "gowns",
+   "cols": [
+    "festive-wear",
+    "signature-collection"
+   ],
+   "sil": "gown",
+   "colors": [
+    "wine",
+    "navy",
+    "black"
+   ],
+   "pattern": "plain",
+   "mrp": 5999,
+   "sale": 4799,
+   "flags": "f",
+   "fabric": "Satin",
+   "desc": "A floor-length satin gown with a deep V-neck and a fluid silhouette for receptions and parties.",
+   "sold": 76
+  },
+  {
+   "slug": "embroidered-gown-royal-blue",
+   "name": "Embroidered Gown",
+   "code": "ZB-GN-502",
+   "cat": "gowns",
+   "cols": [
+    "festive-wear",
+    "signature-collection"
+   ],
+   "sil": "gown",
+   "colors": [
+    "royal",
+    "maroon"
+   ],
+   "pattern": "floral",
+   "mrp": 6499,
+   "flags": "n",
+   "fabric": "Georgette",
+   "desc": "Delicate embroidery across the bodice and a flowing georgette skirt.",
+   "sold": 44
+  },
+  {
+   "slug": "christmas-gown-red",
+   "name": "Christmas Gown",
+   "code": "ZB-GN-503",
+   "cat": "gowns",
+   "cols": [
+    "christmas-collection",
+    "festive-wear"
+   ],
+   "sil": "gown",
+   "colors": [
+    "red",
+    "leaf"
+   ],
+   "pattern": "dots",
+   "mrp": 5499,
+   "sale": 4399,
+   "flags": "nb",
+   "fabric": "Velvet blend",
+   "desc": "A rich red gown with gold accents — made for holiday parties.",
+   "sold": 95
+  },
+  {
+   "slug": "pleated-gown-dusty-rose",
+   "name": "Pleated Gown",
+   "code": "ZB-GN-504",
+   "cat": "gowns",
+   "cols": [
+    "festive-wear"
+   ],
+   "sil": "gown",
+   "colors": [
+    "rose",
+    "mint",
+    "ivory"
+   ],
+   "pattern": "stripes",
+   "mrp": 5299,
+   "flags": "",
+   "fabric": "Chiffon",
+   "desc": "Soft pleats and a floating chiffon skirt in a romantic dusty rose.",
+   "sold": 31
+  }
+ ],
+ "policies": {
+  "shipping": "<h2>Shipping policy</h2><p><em>Last updated: 1 November 2026. Sample content for demonstration.</em></p>\n<p>We want your Zebella piece to reach you safely and on time. This policy explains how we ship and what to expect.</p>\n<h3>Processing time</h3>\n<ul><li>Ready-to-ship orders are dispatched within 2–3 business days of payment confirmation.</li><li>Made-to-measure or customised pieces take 10–14 business days to prepare.</li><li>Orders placed on Sundays and public holidays are processed on the next business day.</li></ul>\n<h3>Delivery time</h3>\n<ul><li>Metro cities: 3–5 business days.</li><li>Rest of India: 5–8 business days.</li><li>Remote locations may take up to 10 business days.</li></ul>\n<h3>Shipping charges</h3>\n<ul><li>Free standard shipping on all orders above ₹2,999.</li><li>A flat fee of ₹99 applies to orders below ₹2,999.</li><li>Cash on delivery is not available at this time.</li></ul>\n<h3>Order tracking</h3>\n<p>Once your order ships, we email you a tracking link. You can also follow your order any time on the Track Order page or in My Account.</p>\n<h3>Delays and failed deliveries</h3>\n<p>Weather, courier disruptions and festive seasons can occasionally cause delays. If a delivery attempt fails, the courier will try again twice before returning the parcel to us. Please make sure your address and phone number are correct at checkout.</p>\n<h3>International shipping</h3>\n<p>We currently ship within India only. International shipping is coming soon.</p>\n<h3>Questions?</h3>\n<p>Write to us at <a href=\"mailto:hello@zebelladesigns.example\">hello@zebelladesigns.example</a> and we will be happy to help.</p>",
+  "returns": "<h2>Returns &amp; refunds</h2><p><em>Last updated: 1 November 2026. Sample content for demonstration.</em></p>\n<h3>Returns</h3>\n<ul><li>Unworn, unwashed items with original tags can be returned within 7 days of delivery.</li><li>Customised, made-to-measure and sale items are final sale.</li><li>Please include the original packaging and invoice.</li></ul>\n<h3>How to return</h3>\n<ol><li>Email us with your order number and reason for return.</li><li>We will arrange a pickup or share a return address.</li><li>Once we receive and inspect the item, your refund is initiated.</li></ol>\n<h3>Refunds</h3>\n<p>Refunds are made to the original payment method within 5–7 business days of the returned item reaching us.</p>",
+  "privacy": "<h2>Privacy policy</h2><p><em>Last updated: 1 November 2026. Sample content for demonstration.</em></p>\n<p>Zebella Designs (\"we\", \"us\") respects your privacy. This policy explains what personal information we collect, how we use it and the choices you have.</p>\n<h3>Information we collect</h3>\n<ul><li><strong>Account details:</strong> your username, name, email address and phone number.</li><li><strong>Order details:</strong> delivery addresses, items purchased and order history.</li><li><strong>Payment information:</strong> handled by our payment partner. We do not store your full card details.</li><li><strong>Usage data:</strong> pages visited, device and browser type, collected through cookies and similar tools.</li></ul>\n<h3>How we use your information</h3>\n<ul><li>To process and deliver your orders and send order updates.</li><li>To manage your account and provide customer support.</li><li>To improve our website, products and services.</li><li>To send offers and news, only if you have opted in. You can unsubscribe at any time.</li></ul>\n<h3>Sharing your information</h3>\n<p>We never sell your personal data. We share it only with trusted partners who help us run the store, such as payment processors, couriers and email services, and only as needed to serve you. We may also disclose information when required by law.</p>\n<h3>Cookies</h3>\n<p>We use cookies to keep items in your bag, remember your sign-in and understand how the site is used. You can disable cookies in your browser, though some features may stop working.</p>\n<h3>Data security</h3>\n<p>We use industry-standard safeguards to protect your information. No method of transmission over the internet is completely secure, so we cannot guarantee absolute security.</p>\n<h3>Your rights</h3>\n<p>You may access, correct or request deletion of your personal information at any time by contacting us at <a href=\"mailto:hello@zebelladesigns.example\">hello@zebelladesigns.example</a>.</p>\n<h3>Changes to this policy</h3>\n<p>We may update this policy from time to time. The latest version will always be available on this page.</p>",
+  "terms": "<h2>Terms &amp; conditions</h2><p><em>Last updated: 1 November 2026. Sample content for demonstration.</em></p>\n<p>Welcome to Zebella Designs. By browsing this website or placing an order, you agree to the terms below. Please read them carefully.</p>\n<h3>1. General</h3>\n<p>This website is operated by Zebella Designs. We may update these terms at any time; continued use of the site means you accept the updated terms.</p>\n<h3>2. Products and colours</h3>\n<p>We make every effort to display colours and details accurately. Slight variations may occur due to photography, lighting and screen settings. Handcrafted details can differ marginally from piece to piece.</p>\n<h3>3. Pricing and payment</h3>\n<ul><li>All prices are in Indian Rupees (INR) and include applicable taxes unless stated otherwise.</li><li>We reserve the right to change prices and offers without prior notice.</li><li>Payment must be completed at the time of order through the payment options shown at checkout.</li></ul>\n<h3>4. Orders</h3>\n<p>An order is confirmed only after payment succeeds and you receive a confirmation email. We may cancel an order if an item is unavailable or a pricing error occurred, and any amount paid will be refunded in full.</p>\n<h3>5. Shipping and returns</h3>\n<p>Delivery times and return conditions are described in our Shipping Policy and Returns &amp; Refunds pages, which form part of these terms.</p>\n<h3>6. Accounts</h3>\n<p>You are responsible for keeping your username and password confidential and for all activity under your account. Please notify us immediately of any unauthorised use.</p>\n<h3>7. Intellectual property</h3>\n<p>All content on this site, including designs, images, text and logos, belongs to Zebella Designs and may not be copied or used without written permission.</p>\n<h3>8. Limitation of liability</h3>\n<p>To the fullest extent permitted by law, Zebella Designs is not liable for indirect or consequential losses arising from use of this site or our products.</p>\n<h3>9. Governing law</h3>\n<p>These terms are governed by the laws of India. Any disputes are subject to the jurisdiction of the courts in our registered city.</p>\n<h3>10. Contact</h3>\n<p>For questions about these terms, email <a href=\"mailto:hello@zebelladesigns.example\">hello@zebelladesigns.example</a>.</p>"
+ },
+ "photos": {
+  "bow-frock-black-1": "webp",
+  "chanderi-salwar-set-teal-1": "webp",
+  "christmas-gown-red-1": "webp",
+  "christmas-velvet-frock-red-1": "webp",
+  "co-ord-set-olive-1": "webp",
+  "collection-christmas-collection": "webp",
+  "collection-festive-wear": "webp",
+  "collection-frocks": "webp",
+  "collection-signature-collection": "webp",
+  "collection-top-bottom-sets": "webp",
+  "cotton-salwar-set-blush-1": "webp",
+  "cotton-salwar-set-blush-2": "webp",
+  "embroidered-anarkali-deep-maroon-1": "webp",
+  "embroidered-anarkali-deep-maroon-2": "webp",
+  "embroidered-gown-royal-blue-1": "webp",
+  "embroidered-gown-royal-blue-2": "webp",
+  "festive-cord-set-wine-1": "webp",
+  "festive-frock-leaf-green-1": "webp",
+  "festive-salwar-set-maroon-1": "webp",
+  "flared-anarkali-set-olive-1": "webp",
+  "flared-anarkali-set-olive-2": "webp",
+  "floral-anarkali-royal-blue-1": "webp",
+  "floral-cord-set-blush-1": "webp",
+  "gota-anarkali-mustard-1": "webp",
+  "linen-cord-set-ivory-1": "webp",
+  "panel-anarkali-leaf-green-1": "webp",
+  "pleated-gown-dusty-rose-1": "webp",
+  "polka-frock-navy-1": "webp",
+  "printed-salwar-set-mustard-1": "webp",
+  "satin-gown-wine-1": "webp",
+  "striped-cord-set-royal-blue-1": "webp",
+  "striped-salwar-set-royal-blue-1": "webp",
+  "tiered-frock-blush-pink-1": "webp"
+ },
+ "FIRST": [
+  "Aarya",
+  "Meher",
+  "Noor",
+  "Ishani",
+  "Tara",
+  "Zoya",
+  "Rhea",
+  "Kavya",
+  "Anvi",
+  "Sana",
+  "Diya",
+  "Mira",
+  "Ananya",
+  "Meera",
+  "Priya",
+  "Divya",
+  "Ishita",
+  "Neha",
+  "Pooja",
+  "Aditi",
+  "Sneha",
+  "Fatima",
+  "Lakshmi",
+  "Anjali"
+ ],
+ "LAST": [
+  "Nair",
+  "Menon",
+  "Iyer",
+  "Reddy",
+  "Shah",
+  "Khan",
+  "Patel",
+  "Joseph",
+  "Pillai",
+  "Sharma",
+  "Rao",
+  "Thomas",
+  "Kurian",
+  "Gupta",
+  "Das"
+ ],
+ "PLACES": [
+  [
+   "Kerala",
+   "Kochi",
+   "682001"
+  ],
+  [
+   "Kerala",
+   "Thrissur",
+   "680001"
+  ],
+  [
+   "Kerala",
+   "Kozhikode",
+   "673001"
+  ],
+  [
+   "Kerala",
+   "Thiruvananthapuram",
+   "695001"
+  ],
+  [
+   "Tamil Nadu",
+   "Chennai",
+   "600001"
+  ],
+  [
+   "Tamil Nadu",
+   "Coimbatore",
+   "641001"
+  ],
+  [
+   "Tamil Nadu",
+   "Madurai",
+   "625001"
+  ],
+  [
+   "Karnataka",
+   "Bengaluru",
+   "560001"
+  ],
+  [
+   "Karnataka",
+   "Mysuru",
+   "570001"
+  ],
+  [
+   "Maharashtra",
+   "Mumbai",
+   "400001"
+  ],
+  [
+   "Maharashtra",
+   "Pune",
+   "411001"
+  ],
+  [
+   "Delhi",
+   "New Delhi",
+   "110001"
+  ],
+  [
+   "Telangana",
+   "Hyderabad",
+   "500001"
+  ],
+  [
+   "Gujarat",
+   "Ahmedabad",
+   "380001"
+  ],
+  [
+   "Gujarat",
+   "Surat",
+   "395001"
+  ],
+  [
+   "West Bengal",
+   "Kolkata",
+   "700001"
+  ]
+ ],
+ "PLACE_W": [
+  0.1,
+  0.05,
+  0.04,
+  0.05,
+  0.1,
+  0.05,
+  0.03,
+  0.1,
+  0.04,
+  0.08,
+  0.05,
+  0.07,
+  0.07,
+  0.03,
+  0.02,
+  0.02
+ ],
+ "CARRIERS": [
+  [
+   "Delhivery",
+   "https://www.delhivery.com/track/package/"
+  ],
+  [
+   "DTDC",
+   "https://www.dtdc.in/tracking/"
+  ],
+  [
+   "India Post",
+   "https://www.indiapost.gov.in/"
+  ],
+  [
+   "Blue Dart",
+   "https://www.bluedart.com/tracking"
+  ]
+ ]
+}
