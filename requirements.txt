@@ -11,4 +11,3 @@ pillow-avif-plugin==1.6.0
 psycopg==3.3.8
 psycopg-binary==3.3.8
 razorpay==2.0.1
-setuptools==65.5.0

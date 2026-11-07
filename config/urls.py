@@ -4,6 +4,8 @@ from django.urls import include, path
 
 urlpatterns = [
     path("api/", include("core.urls")),
+    path("api/auth/", include("accounts.urls_auth")),
+    path("api/admin/", include("accounts.urls_admin")),
 ]
 
 if settings.DEBUG:
