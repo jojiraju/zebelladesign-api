@@ -38,6 +38,8 @@ INSTALLED_APPS = [
     "uploads",
     "catalog",
     "orders",
+    "content",
+    "reports",
 ]
 
 MIDDLEWARE = [

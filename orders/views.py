@@ -1,5 +1,3 @@
-from datetime import datetime, timezone
-
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import generics
 from rest_framework.exceptions import APIException, NotFound, ValidationError
@@ -8,6 +6,7 @@ from rest_framework.views import APIView
 
 from accounts.permissions import HasPerm
 from core.pagination import capped
+from core.params import ms_param
 from orders import services
 from orders.gateway import GatewayError, GatewayNotConfigured
 from orders.models import Order
@@ -26,13 +25,6 @@ class PaymentsNotConfigured(APIException):
     default_detail = "Refunds aren't available because payment keys aren't set on the server."
 
 
-def _ms(value: str) -> datetime:
-    try:
-        return datetime.fromtimestamp(int(value) / 1000, tz=timezone.utc)
-    except (ValueError, OverflowError, OSError) as exc:
-        raise ValidationError("Enter the date range as epoch milliseconds.") from exc
-
-
 class OrderList(generics.ListAPIView):
     permission_classes = [HasPerm("orders:read")]
     serializer_class = OrderSerializer
@@ -48,9 +40,9 @@ class OrderList(generics.ListAPIView):
             except DjangoValidationError:
                 return Order.objects.none()
         if start := params.get("from"):
-            rows = rows.filter(created_at__gte=_ms(start))
+            rows = rows.filter(created_at__gte=ms_param(start))
         if end := params.get("to"):
-            rows = rows.filter(created_at__lte=_ms(end))
+            rows = rows.filter(created_at__lte=ms_param(end))
         return rows
 
 

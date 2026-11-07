@@ -10,6 +10,8 @@ urlpatterns = [
     path("api/admin/", include("uploads.urls")),
     path("api/admin/", include("catalog.urls")),
     path("api/admin/", include("orders.urls")),
+    path("api/admin/", include("content.urls")),
+    path("api/admin/", include("reports.urls")),
 ]
 
 if settings.DEBUG:
