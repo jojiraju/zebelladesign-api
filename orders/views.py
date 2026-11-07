@@ -2,17 +2,28 @@ from datetime import datetime, timezone
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import generics
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import APIException, NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import HasPerm
 from core.pagination import capped
 from orders import services
+from orders.gateway import GatewayError, GatewayNotConfigured
 from orders.models import Order
 from orders.serializers import OrderSerializer
 
 FULL = Order.objects.prefetch_related("items", "notes", "refunds")
+
+
+class GatewayFailed(APIException):
+    status_code = 502
+    default_detail = "The payment provider refused this request."
+
+
+class PaymentsNotConfigured(APIException):
+    status_code = 503
+    default_detail = "Refunds aren't available because payment keys aren't set on the server."
 
 
 def _ms(value: str) -> datetime:
@@ -51,10 +62,9 @@ class OrderDetail(APIView):
         return Response(OrderSerializer(FULL.get(pk=order_id)).data)
 
     def get(self, request, order_id):
-        from rest_framework.exceptions import NotFound
-
         if not Order.objects.filter(pk=order_id).exists():
             raise NotFound("Order not found.")
+        services.sync_pending_refunds(order_id)
         return self._respond(order_id)
 
     def patch(self, request, order_id):
@@ -68,3 +78,16 @@ class OrderDetail(APIView):
         else:
             raise ValidationError("Unknown order action.")
         return self._respond(order_id)
+
+
+class OrderRefund(APIView):
+    permission_classes = [HasPerm("orders:refund")]
+
+    def post(self, request, order_id):
+        try:
+            services.issue_refund(request.user, order_id, request.data.get("amount"), request.data.get("reason", ""))
+        except GatewayNotConfigured as exc:
+            raise PaymentsNotConfigured() from exc
+        except GatewayError as exc:
+            raise GatewayFailed(str(exc)) from exc
+        return Response(OrderSerializer(FULL.get(pk=order_id)).data)

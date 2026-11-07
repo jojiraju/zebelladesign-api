@@ -1,3 +1,5 @@
+from hashlib import sha256
+
 from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
@@ -5,7 +7,8 @@ from rest_framework.exceptions import NotFound, ValidationError
 from audit.service import record
 from catalog.models import Variant
 from catalog.services import adjust_stock
-from orders.models import Order, OrderNote
+from orders.gateway import GatewayError, GatewayNotConfigured, get_gateway
+from orders.models import Order, OrderNote, Refund
 
 NEXT_STATUS = {
     "awaiting_payment": ["cancelled"],
@@ -85,3 +88,56 @@ def save_tracking(actor, order_id: str, carrier: str, tracking_number: str, url:
     order.save()
     record(actor, "order.tracking", order.pk, {"carrier": carrier})
     return order
+
+
+def _settle(order: Order) -> None:
+    """Marks an order refunded once Razorpay has processed refunds covering the whole total."""
+    processed = sum(r.amount for r in order.refunds.all() if r.status == "processed")
+    if order.total and processed >= order.total:
+        order.payment_status = "refunded"
+
+
+@transaction.atomic
+def issue_refund(actor, order_id: str, amount, reason: str = "") -> Order:
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+        raise ValidationError("Enter a refund amount above zero.")
+    # The lock is held across the gateway call, so a second refund waits and then sees this one.
+    order = lock_order(order_id)
+    if order.payment_status not in ("paid", "refund_pending"):
+        raise ValidationError("Only a paid order can be refunded.")
+    if not order.provider_payment_id:
+        raise ValidationError("This order has no payment to refund.")
+    earlier = [r for r in order.refunds.all() if r.status != "failed"]
+    remaining = order.total - sum(r.amount for r in earlier)
+    if amount > remaining:
+        raise ValidationError("The refund is more than the amount left on this order.")
+    # Stable across retries of the same attempt, different for a later refund of the same amount.
+    key = sha256(f"{order.pk}:{amount}:{len(earlier)}".encode()).hexdigest()[:32]
+    reason = str(reason or "")[:300]
+    result = get_gateway().refund(order.provider_payment_id, amount, key, {"orderId": order.pk, "reason": reason})
+    Refund.objects.create(
+        order=order, provider_refund_id=result.id, amount=amount, status=result.status, reason=reason, actor=actor.email
+    )
+    _settle(order)
+    order.save()
+    record(actor, "order.refund", order.pk, {"amount": amount, "status": result.status})
+    return order
+
+
+def sync_pending_refunds(order_id: str) -> None:
+    """Asks the provider about pending refunds. Never raises: the order still loads if this fails."""
+    if not Refund.objects.filter(order_id=order_id, status="pending").exists():
+        return
+    gateway = get_gateway()
+    with transaction.atomic():
+        order = lock_order(order_id)
+        for refund in order.refunds.filter(status="pending"):
+            try:
+                result = gateway.fetch_refund(order.provider_payment_id, refund.provider_refund_id)
+            except (GatewayError, GatewayNotConfigured):
+                continue
+            if result.status != refund.status:
+                refund.status = result.status
+                refund.save(update_fields=["status"])
+        _settle(order)
+        order.save()
