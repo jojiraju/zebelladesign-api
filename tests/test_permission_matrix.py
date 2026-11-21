@@ -52,6 +52,7 @@ MATRIX = [
     ("get", f"{A}/stats/daily", "analytics:read"),
     ("get", f"{A}/events", "analytics:read"),
     ("get", f"{A}/newsletter", "roles:manage"),
+    ("get", f"{A}/messages", "content:write"),
     ("get", f"{A}/audit-logs", "audit:read"),
     ("post", f"{A}/uploads", UPLOADS),
     ("delete", f"{A}/uploads", UPLOADS),
