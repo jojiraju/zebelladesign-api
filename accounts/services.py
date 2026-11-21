@@ -17,5 +17,9 @@ def set_role(actor: User, target: User, role: str | None) -> User:
         raise ValidationError("This is the last administrator, so their role can't be removed.")
     target.role = role
     target.save(update_fields=["role"])
+    if role is not None:
+        from store.auth import end_sessions
+
+        end_sessions(target)  # Store tokens must never belong to a staff account.
     record(actor, "user.role", str(target.pk), {"role": role})
     return target

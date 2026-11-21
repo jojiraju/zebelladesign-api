@@ -1,6 +1,8 @@
 from rest_framework.exceptions import NotFound
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
+
+from store.auth import OptionalStoreTokenAuthentication, StoreTokenAuthentication
 
 
 class StoreView(APIView):
@@ -11,6 +13,17 @@ class StoreView(APIView):
 
     def get_authenticate_header(self, request):
         return "Bearer"  # Keeps failed sign-ins as 401.
+
+
+class OptionalCustomerView(StoreView):
+    """Public, but knows the customer when a valid store token is sent."""
+
+    authentication_classes = [OptionalStoreTokenAuthentication]
+
+
+class CustomerView(StoreView):
+    authentication_classes = [StoreTokenAuthentication]
+    permission_classes = [IsAuthenticated]
 
 
 class StoreNotFound(StoreView):
