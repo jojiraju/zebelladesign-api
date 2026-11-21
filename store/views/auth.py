@@ -1,4 +1,10 @@
+from django.conf import settings
 from django.contrib.auth.models import update_last_login
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.db import IntegrityError, transaction
 from rest_framework import status
 from rest_framework.exceptions import AuthenticationFailed, PermissionDenied, ValidationError
@@ -6,7 +12,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
 from accounts.models import User
-from store.auth import bearer_token, end_session, issue_session
+from store import emails
+from store.auth import bearer_token, end_session, end_sessions, issue_session
 from store.models import CustomerProfile
 from store.serializers.accounts import (
     LoginSerializer,
@@ -92,3 +99,62 @@ class ProfileView(CustomerView):
         if changes:
             profile.save(update_fields=list(changes))
         return Response(profile_payload(request.user))
+
+
+BAD_RESET = "This reset link is invalid or has expired."
+
+
+def reset_token(user) -> str:
+    return f"{urlsafe_base64_encode(force_bytes(user.pk))}.{default_token_generator.make_token(user)}"
+
+
+def user_from_reset_token(token) -> User | None:
+    if not isinstance(token, str) or token.count(".") != 1:
+        return None
+    uid, check = token.split(".")
+    try:
+        user = User.objects.filter(pk=urlsafe_base64_decode(uid).decode()).first()
+    except (ValueError, TypeError, DjangoValidationError):
+        return None
+    if user is None or user.role is not None or not user.is_active or not default_token_generator.check_token(user, check):
+        return None
+    return user
+
+
+class PasswordResetView(Throttled):
+    throttle_scope = "store_reset"
+
+    def post(self, request):
+        identifier = request.data.get("identifier") if isinstance(request.data, dict) else None
+        user = find_customer(identifier) if isinstance(identifier, str) and identifier.strip() else None
+        if user is not None and user.is_active and user.role is None:
+            link = f"{settings.SITE_URL}/reset-password?token={reset_token(user)}"
+            emails.send(
+                user.email,
+                "Reset your Zebella Designs password",
+                f"Hello {user.name or 'there'},\n\n"
+                f"Use this link to choose a new password. It works once and expires in 24 hours:\n{link}\n\n"
+                "If you didn't ask for this, you can ignore this email.\n\nZebella Designs",
+            )
+        return Response({"ok": True})
+
+
+class PasswordResetConfirmView(Throttled):
+    throttle_scope = "store_reset"
+
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        user = user_from_reset_token(data.get("token"))
+        if user is None:
+            raise ValidationError(BAD_RESET)
+        password = data.get("password")
+        if not isinstance(password, str) or not password:
+            raise ValidationError({"password": ["Choose a new password."]})
+        try:
+            validate_password(password, user=user)
+        except DjangoValidationError as exc:
+            raise ValidationError({"password": list(exc.messages)}) from exc
+        user.set_password(password)
+        user.save(update_fields=["password"])
+        end_sessions(user)
+        return Response({"ok": True})
