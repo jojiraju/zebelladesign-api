@@ -9,7 +9,7 @@ def validate_database(url: str) -> None:
         )
 
 
-def validate_runtime(*, debug: bool, secret_key: str, payments_backend: str) -> None:
+def validate_runtime(*, debug: bool, secret_key: str, payments_backend: str, allow_demo_purchases: bool = False) -> None:
     """Refuse to start with settings that are only safe for local development."""
     if payments_backend not in {"razorpay", "fake"}:
         raise ImproperlyConfigured("PAYMENTS_BACKEND must be razorpay or fake.")
@@ -19,3 +19,5 @@ def validate_runtime(*, debug: bool, secret_key: str, payments_backend: str) -> 
         raise ImproperlyConfigured("SECRET_KEY must be a long random value when DEBUG is off, not a placeholder.")
     if payments_backend == "fake":
         raise ImproperlyConfigured("PAYMENTS_BACKEND=fake is not allowed when DEBUG is off.")
+    if allow_demo_purchases:
+        raise ImproperlyConfigured("ALLOW_DEMO_PURCHASES is only for local development and is not allowed when DEBUG is off.")

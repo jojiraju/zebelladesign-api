@@ -31,7 +31,43 @@ def _first_error(errors) -> str:
     return str(errors)
 
 
+def is_store_request(request) -> bool:
+    return bool(request) and request.path.startswith("/api/store/")
+
+
+def _first_code(exc) -> str:
+    codes = exc.get_codes() if hasattr(exc, "get_codes") else getattr(exc, "default_code", "error")
+    while isinstance(codes, (dict, list)):
+        if isinstance(codes, dict):
+            codes = next(iter(codes.values()), "error")
+        else:
+            codes = codes[0] if codes else "error"
+    return str(codes)
+
+
+def _field_messages(detail: dict) -> dict:
+    return {to_camel(str(k)): _first_error(v) for k, v in detail.items()}
+
+
+def _to_store_body(exc, response) -> dict:
+    """The storefront reads { error, code } (see zebelladesign-web src/lib/api/client.ts)."""
+    if response.status_code >= 500:
+        return {"error": "Something went wrong on our side. Please try again.", "code": "server_error"}
+    message = response.data.get("message") if isinstance(response.data, dict) else None
+    body = {"error": message or "Something went wrong. Please try again.", "code": _first_code(exc)}
+    if isinstance(exc, ValidationError) and isinstance(exc.detail, dict):
+        body["fields"] = _field_messages(exc.detail)
+    return body
+
+
 def api_exception_handler(exc, context):
+    response = _admin_exception_handler(exc, context)
+    if is_store_request(context.get("request")):
+        response.data = _to_store_body(exc, response)
+    return response
+
+
+def _admin_exception_handler(exc, context):
     if isinstance(exc, ProtectedError):
         return Response(
             {"message": "This is still in use, so it can't be deleted."}, status=status.HTTP_409_CONFLICT

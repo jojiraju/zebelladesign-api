@@ -13,16 +13,36 @@ environ.Env.read_env(BASE_DIR / ".env")
 DEBUG = env.bool("DEBUG", default=False)
 PAYMENTS_BACKEND = env("PAYMENTS_BACKEND", default="razorpay")
 SECRET_KEY = env("SECRET_KEY", default="")
-validate_runtime(debug=DEBUG, secret_key=SECRET_KEY, payments_backend=PAYMENTS_BACKEND)
+ALLOW_DEMO_PURCHASES = env.bool("ALLOW_DEMO_PURCHASES", default=False)
+validate_runtime(
+    debug=DEBUG, secret_key=SECRET_KEY, payments_backend=PAYMENTS_BACKEND, allow_demo_purchases=ALLOW_DEMO_PURCHASES
+)
 if not SECRET_KEY:
     SECRET_KEY = "local-development-only-key-" + "x" * 30
 
 RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
 RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="")
+RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", default="")
+
+# Storefront (zebelladesign-web)
+SITE_URL = env("SITE_URL", default="http://localhost:3000").rstrip("/")
+PAYMENT_HOLD_MINUTES = env.int("PAYMENT_HOLD_MINUTES", default=30)
+STORE_CONTACT_EMAIL = env("STORE_CONTACT_EMAIL", default="")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Zebella Designs <no-reply@localhost>")
+EMAIL_BACKEND = env(
+    "EMAIL_BACKEND",
+    default="django.core.mail.backends.console.EmailBackend" if DEBUG else "django.core.mail.backends.smtp.EmailBackend",
+)
+EMAIL_HOST = env("EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+PASSWORD_RESET_TIMEOUT = 86400
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 CORS_ALLOWED_ORIGINS = env.list(
-    "CORS_ORIGINS", default=["http://localhost:5174", "http://127.0.0.1:5174"]
+    "CORS_ORIGINS", default=["http://localhost:5174", "http://127.0.0.1:5174", "http://localhost:3000", "http://127.0.0.1:3000"]
 )
 
 INSTALLED_APPS = [
@@ -38,6 +58,7 @@ INSTALLED_APPS = [
     "uploads",
     "catalog",
     "orders",
+    "store",
     "content",
     "reports",
 ]
@@ -104,7 +125,15 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
-    "DEFAULT_THROTTLE_RATES": {"login": "5/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "5/min",
+        "store_login": "5/min",
+        "store_register": "5/hour",
+        "store_reset": "5/hour",
+        "store_track": "10/min",
+        "store_contact": "5/hour",
+        "store_newsletter": "10/hour",
+    },
     "NUM_PROXIES": env.int("NUM_PROXIES", default=0),
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
