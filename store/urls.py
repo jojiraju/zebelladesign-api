@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from store.views import auth, cart, catalog, orders
+from store.views import auth, cart, catalog, checkout, orders
 from store.views.base import StoreNotFound
 
 urlpatterns = [
@@ -22,6 +22,8 @@ urlpatterns = [
     path("content/testimonials", catalog.TestimonialsView.as_view()),
     path("cart", cart.CartView.as_view()),
     path("cart/quote", cart.QuoteView.as_view()),
+    path("checkout", checkout.CheckoutView.as_view()),
+    path("checkout/retry", checkout.RetryView.as_view()),
     path("orders", orders.OrdersView.as_view()),
     path("orders/track", orders.TrackView.as_view()),
     path("orders/<str:order_id>", orders.OrderDetailView.as_view()),

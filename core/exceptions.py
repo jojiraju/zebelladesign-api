@@ -2,7 +2,7 @@ import logging
 
 from django.db.models import ProtectedError
 from rest_framework import status
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
@@ -51,7 +51,7 @@ def _field_messages(detail: dict) -> dict:
 
 def _to_store_body(exc, response) -> dict:
     """The storefront reads { error, code } (see zebelladesign-web src/lib/api/client.ts)."""
-    if response.status_code >= 500:
+    if response.status_code >= 500 and not isinstance(exc, APIException):  # A crash: never show its details.
         return {"error": "Something went wrong on our side. Please try again.", "code": "server_error"}
     message = response.data.get("message") if isinstance(response.data, dict) else None
     body = {"error": message or "Something went wrong. Please try again.", "code": _first_code(exc)}
