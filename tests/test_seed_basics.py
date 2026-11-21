@@ -57,3 +57,16 @@ def test_a_product_can_be_created_right_after(api_as):
     assert r.status_code == 201, r.data
     assert r.data["categoryId"] == "anarkalis"
     assert r.data["collectionIds"] == ["festive-wear"]
+
+
+def test_seed_basics_adds_shipping_defaults_once():
+    from content.models import ContentDocument
+
+    seed()
+    data = ContentDocument.objects.get(pk="store_settings").data
+    assert data["shippingMethods"][0] == {"id": "standard", "label": "Standard Delivery", "fee": 9900, "freeAbove": 299900, "eta": "5–8 business days"}
+    assert data["taxInclusiveRatePercent"] == 5
+    ContentDocument.objects.filter(pk="store_settings").update(data={"shippingMethods": [{"id": "x", "label": "X", "fee": 1, "eta": ""}], "footer": {"description": "mine"}})
+    seed()
+    data = ContentDocument.objects.get(pk="store_settings").data
+    assert data["shippingMethods"][0]["id"] == "x" and data["footer"] == {"description": "mine"} and data["taxInclusiveRatePercent"] == 5

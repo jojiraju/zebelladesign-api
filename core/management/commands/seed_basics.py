@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 
 from catalog.models import Category, Collection
+from content.models import ContentDocument
 
 BRAND = "Zebella Designs"
 
@@ -23,7 +24,7 @@ COLLECTIONS = [
 
 
 class Command(BaseCommand):
-    help = "Add the categories and collections a new product can be filed under. Existing ones are left as they are."
+    help = "Add the categories, collections and delivery settings a new store needs. Existing ones are left as they are."
 
     def handle(self, *args, **opts):
         added = 0
@@ -40,3 +41,14 @@ class Command(BaseCommand):
             })
             added += created
         self.stdout.write(self.style.SUCCESS(f"Added {added} categories and collections."))
+        self._shipping_defaults()
+
+    def _shipping_defaults(self):
+        """Delivery charges and GST rate the website's checkout needs. Values already set in the CMS are kept."""
+        doc, _ = ContentDocument.objects.get_or_create(pk="store_settings", defaults={"data": {}})
+        data = dict(doc.data)
+        data.setdefault("shippingMethods", [{"id": "standard", "label": "Standard Delivery", "fee": 9900, "freeAbove": 299900, "eta": "5–8 business days"}])
+        data.setdefault("taxInclusiveRatePercent", 5)
+        if data != doc.data:
+            doc.data = data
+            doc.save(update_fields=["data", "updated_at"])

@@ -74,7 +74,10 @@ Add the nightly backup and the disk alert with `crontab -e`:
 ```cron
 30 2 * * * /srv/zebella/api/deploy/backup.sh >> /srv/zebella/backup.log 2>&1
 0 * * * * /srv/zebella/api/deploy/disk_alert.sh >> /srv/zebella/disk.log 2>&1
+*/5 * * * * cd /srv/zebella/api/deploy && docker compose exec -T api python manage.py expire_holds >> /srv/zebella/holds.log 2>&1
 ```
+
+The last line returns stock held by unpaid website orders after 30 minutes.
 
 Run `./backup.sh` once by hand and check the files arrived. **Test a restore before relying on it.**
 
@@ -88,6 +91,8 @@ docker compose exec -T api tar -C /app/media -xzf - < media-STAMP.tar.gz
 ## 5. Razorpay
 
 Add test keys to `deploy/.env`, run `docker compose up -d api`, and try a refund on a test order. Switch to live keys only after that works.
+
+In the Razorpay dashboard, add a webhook to `https://<API_DOMAIN>/api/store/payments/razorpay-webhook` for the events `payment.captured`, `order.paid` and `payment.failed`, and copy its secret into `RAZORPAY_WEBHOOK_SECRET`. Without it, a payment is only confirmed if the shopper's browser reports back.
 
 ## Moving images to S3 later
 
