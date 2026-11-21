@@ -107,3 +107,11 @@ def test_catalog_ignores_bad_authorization_header():
     c = APIClient()
     c.credentials(HTTP_AUTHORIZATION="Bearer junk")
     assert c.get("/api/store/catalog/products").status_code == 200
+
+
+def test_blank_variant_options_are_null():
+    # The website matches a shopper's size/colour choice with `v.color ?? undefined`, so "" would never match.
+    make_product("a")
+    v = get("catalog/products").json()[0]["variants"][0]
+    assert v["size"] == "M"
+    assert v["color"] is None and v["colorHex"] is None

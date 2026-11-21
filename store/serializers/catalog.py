@@ -14,7 +14,16 @@ def public_product(p: Product) -> dict:
     data = ProductSerializer(p).data
     out = {key: data.get(key) for key in PRODUCT_KEYS}
     # Shoppers see what can be bought; how much is held for other checkouts is not theirs to know.
-    out["variants"] = [{**v, "stock": max(0, v["stock"] - v["reserved"]), "reserved": 0} for v in data["variants"]]
+    out["variants"] = [
+        {
+            **v,
+            # Missing options are null, not "": the website matches choices with `v.color ?? undefined`.
+            **{k: v.get(k) or None for k in ("size", "color", "colorHex")},
+            "stock": max(0, v["stock"] - v["reserved"]),
+            "reserved": 0,
+        }
+        for v in data["variants"]
+    ]
     out["seo"] = out["seo"] or {}
     return out
 
