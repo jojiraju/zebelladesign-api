@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from store.views import auth, catalog
+from store.views import auth, cart, catalog
 from store.views.base import StoreNotFound
 
 urlpatterns = [
@@ -20,5 +20,6 @@ urlpatterns = [
     path("content/homepage", catalog.DocumentView.as_view(key="homepage")),
     path("content/banners", catalog.BannersView.as_view()),
     path("content/testimonials", catalog.TestimonialsView.as_view()),
+    path("cart/quote", cart.QuoteView.as_view()),
     re_path(r"^.*$", StoreNotFound.as_view()),
 ]

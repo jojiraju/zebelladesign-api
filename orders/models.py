@@ -11,6 +11,12 @@ class Order(models.Model):
     email = models.EmailField()
     phone = models.CharField(max_length=30, blank=True)
     shipping_address = models.JSONField(default=dict)
+    billing_address = models.JSONField(default=dict, blank=True)
+    shipping_method_id = models.CharField(max_length=40, blank=True)
+    # Storefront checkout: one key per bag, chosen by the website, so a double click can't create two orders.
+    idempotency_key = models.CharField(max_length=64, blank=True, db_index=True)
+    # Unpaid storefront orders hold stock until this moment.
+    hold_expires_at = models.DateTimeField(null=True, blank=True)
     subtotal = models.PositiveIntegerField(default=0)
     discount = models.PositiveIntegerField(default=0)
     coupon_code = models.CharField(max_length=60, blank=True)
@@ -46,6 +52,7 @@ class OrderItem(models.Model):
     color = models.CharField(max_length=60, blank=True)
     quantity = models.PositiveIntegerField()
     unit_price = models.PositiveIntegerField()
+    list_price = models.PositiveIntegerField(default=0)
     line_total = models.PositiveIntegerField()
 
     class Meta:
