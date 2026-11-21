@@ -1,6 +1,7 @@
 """Storefront checkout: stock holds, payment sessions and hold expiry.
 
-Lock order, everywhere in this app: order row, then coupon row, then variant rows sorted by (product, key).
+Lock order, everywhere in this app: (checkout only: the customer's user row), order row, coupon row, then variant rows
+sorted by (product, key).
 """
 import re
 from datetime import timedelta
@@ -185,14 +186,23 @@ def _image_path(url: str | None) -> str:
     return to_path(url or "")
 
 
+def _release_my_other_holds(user, key: str) -> None:
+    """A new bag replaces the shopper's earlier unpaid checkout, so that hold doesn't block their own coupon or stock."""
+    for old in Order.objects.filter(user=user, fulfillment_status="awaiting_payment").exclude(idempotency_key=key):
+        if old.payment_status != "paid":
+            release_hold(old, "Replaced by a newer checkout")
+
+
 def start_checkout(user, data) -> dict:
     d = _clean_checkout(data)
-    existing = Order.objects.filter(user=user, idempotency_key=d["key"], fulfillment_status="awaiting_payment").first()
-    if existing is not None:
-        existing = expire_if_due(existing)
-        if hold_is_live(existing):
-            return payment_session(_ensure_provider_order(existing))
-    order = _create_held_order(user, d)
+    _release_my_other_holds(user, d["key"])  # Own transactions, before any coupon/variant lock is taken.
+    with transaction.atomic():
+        # One checkout per customer at a time, so a double click can't create two orders for one key.
+        User.objects.select_for_update().filter(pk=user.pk).first()
+        existing = Order.objects.filter(user=user, idempotency_key=d["key"], fulfillment_status="awaiting_payment").first()
+        if existing is not None:
+            existing = expire_if_due(existing)
+        order = existing if existing is not None and hold_is_live(existing) else _create_held_order(user, d)
     return payment_session(_ensure_provider_order(order))
 
 

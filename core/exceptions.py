@@ -45,8 +45,16 @@ def _first_code(exc) -> str:
     return str(codes)
 
 
+def _first_message(errors) -> str:
+    if isinstance(errors, dict):
+        return next((_first_message(v) for v in errors.values() if v), "Invalid request.")
+    if isinstance(errors, (list, tuple)):
+        return next((_first_message(v) for v in errors if v), "Invalid request.")
+    return str(errors)
+
+
 def _field_messages(detail: dict) -> dict:
-    return {to_camel(str(k)): _first_error(v) for k, v in detail.items()}
+    return {to_camel(str(k)): _first_message(v) for k, v in detail.items()}
 
 
 def _to_store_body(exc, response) -> dict:
@@ -54,6 +62,8 @@ def _to_store_body(exc, response) -> dict:
     if response.status_code >= 500 and not isinstance(exc, APIException):  # A crash: never show its details.
         return {"error": "Something went wrong on our side. Please try again.", "code": "server_error"}
     message = response.data.get("message") if isinstance(response.data, dict) else None
+    if isinstance(exc, ValidationError):
+        message = _first_message(exc.detail)  # Shoppers read this: no field-name prefix.
     body = {"error": message or "Something went wrong. Please try again.", "code": _first_code(exc)}
     if isinstance(exc, ValidationError) and isinstance(exc.detail, dict):
         body["fields"] = _field_messages(exc.detail)

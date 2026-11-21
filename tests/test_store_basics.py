@@ -22,7 +22,7 @@ def test_store_validation_error_shape(rf):
     request = rf.post("/api/store/x")
     r = api_exception_handler(ValidationError({"first_name": ["Bad."]}), {"request": request})
     assert r.status_code == 400
-    assert r.data == {"error": "First name: Bad.", "code": "invalid", "fields": {"firstName": "Bad."}}
+    assert r.data == {"error": "Bad.", "code": "invalid", "fields": {"firstName": "Bad."}}
 
 
 def test_store_server_error_shape(rf):

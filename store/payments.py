@@ -132,10 +132,18 @@ def handle_webhook(body: bytes, signature: str) -> None:
     order = Order.objects.filter(provider_order_id=payment.order_id).first() if payment.order_id else None
     if order is None:
         return
-    if name in ("payment.captured", "order.paid"):
+    if name in ("payment.captured", "order.paid", "payment.authorized"):
         if payment.amount != order.total:
             logger.error("Webhook amount %s doesn't match order %s total %s", payment.amount, order.pk, order.total)
             return
+        if name == "payment.authorized":
+            # Without auto-capture an authorized payment is refunded by Razorpay after a few days: capture it here
+            # in case the shopper's browser never reports back.
+            if order.payment_status == "paid":
+                return
+            payment = get_gateway().capture(payment.id, order.total)
+            if payment.status != "captured":
+                return
         mark_paid(order.pk, PaymentInfo(payment.id, payment.order_id, payment.amount, "captured"))
     elif name == "payment.failed":
         Order.objects.filter(pk=order.pk, payment_status__in=("created", "pending")).update(payment_status="failed")

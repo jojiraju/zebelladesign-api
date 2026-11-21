@@ -212,7 +212,15 @@ def parse_items(raw) -> list[dict]:
         if not isinstance(q, int) or isinstance(q, bool) or not -1000 <= q <= 1000:
             raise ValidationError({"items": ["Quantities must be whole numbers."]})
         items.append({"productId": pid, "variantId": vid, "quantity": q})
-    return items
+    # The same option on two lines is one line: otherwise each would be checked against the same stock and limit.
+    merged: dict[tuple[str, str], dict] = {}
+    for item in items:
+        key = (item["productId"], item["variantId"])
+        if key in merged:
+            merged[key]["quantity"] += item["quantity"]
+        else:
+            merged[key] = dict(item)
+    return list(merged.values())
 
 
 def _ms(dt: datetime | None) -> int | None:

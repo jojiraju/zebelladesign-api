@@ -23,8 +23,9 @@ def run():
 def test_command_releases_only_expired_unpaid():
     p = make_product(stock=10)
     client, _ = customer_client()
+    other, _ = customer_client(username="other", email="other@x.com")
     old = start(client, p, 2, key="a")
-    fresh = start(client, p, 3, key="b")
+    fresh = start(other, p, 3, key="b", email="other@x.com")  # A second customer: a shopper's own new bag would replace their first.
     expire(old["orderId"])
     assert run().strip() == "Released 1 expired holds."
     assert Order.objects.get(pk=old["orderId"]).fulfillment_status == "cancelled"

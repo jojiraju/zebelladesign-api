@@ -32,7 +32,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8000/api/store
 and make sure `CORS_ORIGINS` in this folder's `.env` includes `http://localhost:3000`.
 
 - **Payments on a laptop:** the website opens Razorpay's real payment window, so paying end to end needs Razorpay **test** keys (`RAZORPAY_KEY_ID=rzp_test_...`, `RAZORPAY_KEY_SECRET`, `PAYMENTS_BACKEND=razorpay`). With `PAYMENTS_BACKEND=fake` everything up to the payment window works, but the window itself can't open.
-- **Webhook:** in the Razorpay dashboard add `https://<api domain>/api/store/payments/razorpay-webhook` for `payment.captured`, `order.paid` and `payment.failed`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`. Razorpay can't reach `localhost`, so locally payments are confirmed by the browser only.
+- **Webhook:** in the Razorpay dashboard add `https://<api domain>/api/store/payments/razorpay-webhook` for `payment.authorized`, `payment.captured`, `order.paid` and `payment.failed`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`. Razorpay can't reach `localhost`, so locally payments are confirmed by the browser only.
 - **Unpaid orders** hold stock for `PAYMENT_HOLD_MINUTES` (30). Release expired holds with `manage.py expire_holds` (the server runs it every 5 minutes; reading an order also releases it).
 - **Emails** (password reset, order confirmation, contact form) print to this terminal while `DEBUG` is on.
 

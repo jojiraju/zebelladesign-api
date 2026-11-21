@@ -92,7 +92,7 @@ docker compose exec -T api tar -C /app/media -xzf - < media-STAMP.tar.gz
 
 Add test keys to `deploy/.env`, run `docker compose up -d api`, and try a refund on a test order. Switch to live keys only after that works.
 
-In the Razorpay dashboard, add a webhook to `https://<API_DOMAIN>/api/store/payments/razorpay-webhook` for the events `payment.captured`, `order.paid` and `payment.failed`, and copy its secret into `RAZORPAY_WEBHOOK_SECRET`. Without it, a payment is only confirmed if the shopper's browser reports back.
+In the Razorpay dashboard, add a webhook to `https://<API_DOMAIN>/api/store/payments/razorpay-webhook` for the events `payment.authorized`, `payment.captured`, `order.paid` and `payment.failed`, and copy its secret into `RAZORPAY_WEBHOOK_SECRET`. Without it, a payment is only confirmed if the shopper's browser reports back.
 
 ## Moving images to S3 later
 
