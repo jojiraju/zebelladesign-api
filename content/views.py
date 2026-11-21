@@ -6,8 +6,8 @@ from rest_framework.views import APIView
 
 from accounts.permissions import HasPerm
 from audit.service import record
-from content.models import Banner, ContentDocument, NewsletterSubscriber, Testimonial
-from content.serializers import BannerSerializer, SubscriberSerializer, TestimonialSerializer
+from content.models import Banner, ContactMessage, ContentDocument, NewsletterSubscriber, Testimonial
+from content.serializers import BannerSerializer, ContactMessageSerializer, SubscriberSerializer, TestimonialSerializer
 from core.pagination import capped
 from core.viewsets import AuditedModelViewSet
 from uploads.refs import doc_to_paths, doc_to_urls
@@ -55,3 +55,10 @@ class NewsletterList(generics.ListAPIView):
     serializer_class = SubscriberSerializer
     pagination_class = capped(1000)
     queryset = NewsletterSubscriber.objects.all()
+
+
+class ContactMessageList(generics.ListAPIView):
+    permission_classes = [HasPerm("content:write")]
+    serializer_class = ContactMessageSerializer
+    pagination_class = capped(1000)
+    queryset = ContactMessage.objects.all()

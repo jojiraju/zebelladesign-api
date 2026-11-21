@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from content.models import Banner, NewsletterSubscriber, Testimonial
+from content.models import Banner, ContactMessage, NewsletterSubscriber, Testimonial
 from core.serializers import CamelModelSerializer, EpochMsField
 from uploads.refs import MediaRefField
 
@@ -43,3 +43,12 @@ class SubscriberSerializer(CamelModelSerializer):
     class Meta:
         model = NewsletterSubscriber
         fields = ["id", "email", "source", "created_at"]
+
+
+class ContactMessageSerializer(CamelModelSerializer):
+    id = serializers.CharField(read_only=True)
+    created_at = EpochMsField(read_only=True)
+
+    class Meta:
+        model = ContactMessage
+        fields = ["id", "name", "email", "topic", "message", "created_at"]

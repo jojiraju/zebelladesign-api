@@ -17,5 +17,6 @@ urlpatterns = [
         views.DocumentView.as_view(key="store_settings", audit_action="settings.store.update", audit_target="settings/store"),
     ),
     path("newsletter", views.NewsletterList.as_view()),
+    path("messages", views.ContactMessageList.as_view()),
     *router.urls,
 ]
