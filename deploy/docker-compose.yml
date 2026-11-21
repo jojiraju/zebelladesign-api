@@ -32,6 +32,35 @@ services:
       db:
         condition: service_healthy
 
+  # The customer website (zebelladesign-web), built from its checkout in WEB_DIR.
+  web:
+    build:
+      context: ${WEB_DIR:-/srv/zebella/web}
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN}/api/store
+        NEXT_PUBLIC_SITE_URL: https://${WEB_DOMAIN}
+      # $$ keeps Compose from filling these in; Docker reads them as build arguments.
+      dockerfile_inline: |
+        FROM node:22-alpine
+        WORKDIR /app
+        ENV NEXT_TELEMETRY_DISABLED=1
+        COPY package.json package-lock.json ./
+        RUN npm ci
+        COPY . .
+        ARG NEXT_PUBLIC_API_URL
+        ARG NEXT_PUBLIC_SITE_URL
+        ENV NEXT_PUBLIC_API_URL=$$NEXT_PUBLIC_API_URL NEXT_PUBLIC_SITE_URL=$$NEXT_PUBLIC_SITE_URL
+        RUN npm run build
+        ENV NODE_ENV=production
+        EXPOSE 3000
+        CMD ["npx", "next", "start", "-p", "3000", "-H", "0.0.0.0"]
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: https://${API_DOMAIN}/api/store
+      NEXT_PUBLIC_SITE_URL: https://${WEB_DOMAIN}
+    depends_on:
+      - api
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -41,12 +70,14 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web_auth.caddy:/etc/caddy/web_auth.caddy:ro
       - media:/srv/media:ro
       - ${ADMIN_DIST:-/srv/zebella/admin}:/srv/admin:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
       - api
+      - web
 
 volumes:
   db_data:

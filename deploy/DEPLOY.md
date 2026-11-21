@@ -1,11 +1,11 @@
 # Deploying Zebella to the VPS
 
-The backend, database, admin panel and uploaded images all run on one server under Docker Compose. Caddy handles HTTPS automatically.
+The backend, database, admin panel, customer website and uploaded images all run on one server under Docker Compose. Caddy handles HTTPS automatically. The server needs only Docker and git: the panel and website are built inside containers.
 
 ## What you need first
 
 - An Ubuntu LTS VPS and a domain name.
-- Two DNS `A` records pointing at the server: one for the panel and one for the API (for example `admin.yourdomain.com` and `api.yourdomain.com`).
+- Three DNS `A` records pointing at the server: website, panel and API (for example `demo.yourdomain.com`, `demo-admin.yourdomain.com`, `demo-api.yourdomain.com`).
 - An SSH key. Use a key rather than a password, and never share the root password.
 - Somewhere off the server for backups, such as Backblaze B2 or an S3 bucket.
 
@@ -34,32 +34,41 @@ Once you've confirmed `ssh zebella@YOUR_SERVER_IP` works, turn off password logi
 ## 2. Get the code and configure it
 
 ```bash
-sudo mkdir -p /srv/zebella && sudo chown zebella /srv/zebella
-cd /srv/zebella
-git clone YOUR_API_REPO_URL api
-git clone YOUR_PANEL_REPO_URL panel
+mkdir -p /srv/zebella && cd /srv/zebella
+git clone https://github.com/jojiraju/zebelladesign-api.git api
+git clone https://github.com/jojiraju/zebelladesign-cms.git panel
+git clone https://github.com/jojiraju/zebelladesign-web.git web
 cp api/deploy/.env.example api/deploy/.env
 chmod 600 api/deploy/.env
-nano api/deploy/.env
 ```
 
-Set the domains and generate the secrets:
+Generate secrets (run it twice: one for `SECRET_KEY`, one for `POSTGRES_PASSWORD`):
 
 ```bash
-python3 -c "import secrets; print(secrets.token_urlsafe(50))"
+openssl rand -base64 48 | tr -d '/+=
+' | cut -c1-50
 ```
 
-Node.js is needed to build the panel (`sudo apt install nodejs npm`, version 20 or newer).
+Then edit `api/deploy/.env` (`nano api/deploy/.env`): set the three domains, the two secrets, `ALLOWED_HOSTS` (the API domain), `CORS_ORIGINS` (https:// website and panel), `MEDIA_BASE_URL` and `SITE_URL`.
+
+While the site is a demo, put a password on the website (search engines are also told not to list it):
+
+```bash
+cd /srv/zebella/api/deploy && ./set_site_password.sh
+```
+
+`./set_site_password.sh --open` removes it on launch day.
 
 ## 3. First deploy
 
 ```bash
 cd /srv/zebella/api/deploy
-PANEL_DIR=/srv/zebella/panel ./deploy.sh
+./deploy.sh
 docker compose run --rm api python manage.py create_admin --email you@yourdomain.com --name "Your Name"
+docker compose run --rm api python manage.py seed_basics
 ```
 
-Open the panel address and sign in. Use `./deploy.sh` for later updates, adding `PANEL_DIR=...` when the panel changed.
+The first build takes several minutes. Run `./deploy.sh` again for every update.
 
 ## 4. Backups
 

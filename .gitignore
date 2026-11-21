@@ -7,3 +7,4 @@ media/
 .seed-credentials
 deploy/backups/
 deploy/.env
+deploy/web_auth.caddy

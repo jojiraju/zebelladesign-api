@@ -36,3 +36,12 @@
 	try_files {path} /index.html
 	file_server
 }
+
+# The customer website. web_auth.caddy holds its password while the site is a demo
+# (set it with ./set_site_password.sh); an empty file opens the site to everyone.
+{$WEB_DOMAIN} {
+	import tls_{$TLS_MODE:auto}
+	encode gzip
+	import /etc/caddy/web_auth.caddy
+	reverse_proxy web:3000
+}
