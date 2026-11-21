@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from store.views import auth, cart, catalog, checkout, orders
+from store.views import auth, cart, catalog, checkout, orders, payments
 from store.views.base import StoreNotFound
 
 urlpatterns = [
@@ -23,6 +23,8 @@ urlpatterns = [
     path("cart", cart.CartView.as_view()),
     path("cart/quote", cart.QuoteView.as_view()),
     path("checkout", checkout.CheckoutView.as_view()),
+    path("checkout/verify", payments.VerifyView.as_view()),
+    path("payments/razorpay-webhook", payments.RazorpayWebhookView.as_view()),
     path("checkout/retry", checkout.RetryView.as_view()),
     path("orders", orders.OrdersView.as_view()),
     path("orders/track", orders.TrackView.as_view()),
