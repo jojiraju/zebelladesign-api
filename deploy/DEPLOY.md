@@ -59,6 +59,15 @@ cd /srv/zebella/api/deploy && ./set_site_password.sh
 
 `./set_site_password.sh --open` removes it on launch day.
 
+To show a holding page (such as "Coming soon") on the main domain while the website runs on a demo name, put the page in a folder and set, in `.env`:
+
+```bash
+HOLDING_DOMAINS="zebelladesigns.com, www.zebelladesigns.com"
+HOLDING_DIR=/var/www/zebelladesigns/html
+```
+
+then run `docker compose up -d caddy`. On launch day, empty `HOLDING_DOMAINS` and set `WEB_DOMAIN` to the main domain.
+
 ## 3. First deploy
 
 ```bash

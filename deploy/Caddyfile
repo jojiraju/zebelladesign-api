@@ -37,6 +37,17 @@
 	file_server
 }
 
+# Holding page for the main domain until launch: HOLDING_DOMAINS in .env lists its names
+# (e.g. "zebelladesigns.com, www.zebelladesigns.com"); HOLDING_DIR is the page's folder on the server.
+# Leave HOLDING_DOMAINS empty once WEB_DOMAIN takes over the main domain.
+# (http://holding.invalid is a placeholder name that keeps this block valid when HOLDING_DOMAINS is empty.)
+http://holding.invalid {$HOLDING_DOMAINS} {
+	import tls_{$TLS_MODE:auto}
+	encode gzip
+	root * /srv/holding
+	file_server
+}
+
 # The customer website. web_auth.caddy holds its password while the site is a demo
 # (set it with ./set_site_password.sh); an empty file opens the site to everyone.
 {$WEB_DOMAIN} {

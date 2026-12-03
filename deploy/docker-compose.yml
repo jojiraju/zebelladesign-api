@@ -73,6 +73,7 @@ services:
       - ./web_auth.caddy:/etc/caddy/web_auth.caddy:ro
       - media:/srv/media:ro
       - ${ADMIN_DIST:-/srv/zebella/admin}:/srv/admin:ro
+      - ${HOLDING_DIR:-/srv/zebella/holding}:/srv/holding:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
