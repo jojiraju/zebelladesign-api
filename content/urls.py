@@ -5,6 +5,7 @@ from content import views
 
 router = SimpleRouter(trailing_slash=False)
 router.register("banners", views.BannerViewSet, basename="banner")
+router.register("advertisements", views.AdvertisementViewSet, basename="advertisement")
 router.register("testimonials", views.TestimonialViewSet, basename="testimonial")
 
 urlpatterns = [

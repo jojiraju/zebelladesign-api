@@ -19,6 +19,7 @@ urlpatterns = [
     path("content/settings", catalog.DocumentView.as_view(key="store_settings")),
     path("content/homepage", catalog.DocumentView.as_view(key="homepage")),
     path("content/banners", catalog.BannersView.as_view()),
+    path("content/advertisements", catalog.AdvertisementsView.as_view()),
     path("content/testimonials", catalog.TestimonialsView.as_view()),
     path("cart", cart.CartView.as_view()),
     path("cart/quote", cart.QuoteView.as_view()),

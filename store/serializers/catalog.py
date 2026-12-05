@@ -1,7 +1,7 @@
 """Public shapes from zebelladesign-web src/lib/types.ts and src/lib/content.ts."""
 from catalog.models import Product
 from catalog.serializers import CategorySerializer, CollectionSerializer, ProductSerializer
-from content.serializers import BannerSerializer, TestimonialSerializer
+from content.serializers import AdvertisementSerializer, BannerSerializer, TestimonialSerializer
 
 PRODUCT_KEYS = [
     "id", "slug", "name", "sku", "description", "fabric", "care", "categoryId", "categorySlug", "collectionIds", "images",
@@ -44,6 +44,10 @@ def public_collection(c) -> dict:
 
 def public_banner(b) -> dict:
     return dict(BannerSerializer(b).data)
+
+
+def public_advertisement(a) -> dict:
+    return dict(AdvertisementSerializer(a).data)
 
 
 def public_testimonial(t) -> dict:

@@ -6,8 +6,8 @@ from rest_framework.views import APIView
 
 from accounts.permissions import HasPerm
 from audit.service import record
-from content.models import Banner, ContactMessage, ContentDocument, NewsletterSubscriber, Testimonial
-from content.serializers import BannerSerializer, ContactMessageSerializer, SubscriberSerializer, TestimonialSerializer
+from content.models import Advertisement, Banner, ContactMessage, ContentDocument, NewsletterSubscriber, Testimonial
+from content.serializers import AdvertisementSerializer, BannerSerializer, ContactMessageSerializer, SubscriberSerializer, TestimonialSerializer
 from core.pagination import capped
 from core.viewsets import AuditedModelViewSet
 from uploads.refs import doc_to_paths, doc_to_urls
@@ -18,6 +18,14 @@ class BannerViewSet(AuditedModelViewSet):
     read_permission = write_permission = HasPerm("content:write")
     queryset = Banner.objects.all()
     serializer_class = BannerSerializer
+    pagination_class = capped(1000)
+
+
+class AdvertisementViewSet(AuditedModelViewSet):
+    audit_name = "advertisements"
+    read_permission = write_permission = HasPerm("content:write")
+    queryset = Advertisement.objects.all()
+    serializer_class = AdvertisementSerializer
     pagination_class = capped(1000)
 
 

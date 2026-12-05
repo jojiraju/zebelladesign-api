@@ -82,6 +82,29 @@ def test_banner_needs_heading(editor):
     assert editor.post("/api/admin/banners", {**BANNER, "heading": ""}).status_code == 400
 
 
+AD = {"title": "Style more, spend less", "desktopImage": "", "mobileImage": "", "href": "/shop", "status": "draft", "startsAt": None, "endsAt": None, "order": None}
+
+
+def test_advertisement_crud(editor, settings):
+    url = settings.MEDIA_URL + "content/ads/a.webp"
+    r = editor.post("/api/admin/advertisements", {**AD, "desktopImage": url, "status": "published"})
+    assert r.status_code == 201, r.data
+    assert r.data["desktopImage"] == url and r.data["mobileImage"] == ""
+    assert r.data["order"] == 0
+    aid = r.data["id"]
+    assert editor.patch(f"/api/admin/advertisements/{aid}", {"href": "/sale"}).data["href"] == "/sale"
+    assert editor.delete(f"/api/admin/advertisements/{aid}").status_code == 204
+    assert {"advertisements.create", "advertisements.update", "advertisements.delete"} <= set(AuditLog.objects.values_list("action", flat=True))
+
+
+def test_advertisement_rules(editor):
+    assert editor.post("/api/admin/advertisements", {**AD, "title": ""}).status_code == 400
+    # Publishing needs a picture; a draft may be saved without one.
+    assert editor.post("/api/admin/advertisements", {**AD, "status": "published"}).status_code == 400
+    assert editor.post("/api/admin/advertisements", AD).status_code == 201
+    assert editor.post("/api/admin/advertisements", {**AD, "startsAt": 1762500000000, "endsAt": 1762400000000}).status_code == 400
+
+
 def test_testimonial_defaults(editor):
     r = editor.post("/api/admin/testimonials", {"name": "A", "quote": "Nice"})
     assert r.status_code == 201, r.data

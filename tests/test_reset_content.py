@@ -100,7 +100,7 @@ def test_refuses_on_cloud_storage(seeded, settings):
 def test_empty_system_still_serves_the_panel(seeded, api_as):
     reset(yes=True)
     client = api_as("admin")
-    for path in ["products", "categories", "collections", "coupons", "banners", "testimonials", "orders", "inventory/movements", "events", "newsletter", "audit-logs"]:
+    for path in ["products", "categories", "collections", "coupons", "banners", "advertisements", "testimonials", "orders", "inventory/movements", "events", "newsletter", "audit-logs"]:
         r = client.get(f"/api/admin/{path}")
         assert r.status_code == 200, path
         assert r.data["count"] == 0, path

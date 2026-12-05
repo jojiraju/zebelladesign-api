@@ -8,7 +8,7 @@ from django.db import transaction
 from accounts.models import User
 from audit.models import AuditLog
 from catalog.models import Category, Collection, Coupon, InventoryMovement, Product
-from content.models import Banner, ContactMessage, ContentDocument, NewsletterSubscriber, Testimonial
+from content.models import Advertisement, Banner, ContactMessage, ContentDocument, NewsletterSubscriber, Testimonial
 from orders.models import Order
 from reports.models import ProductEvent
 
@@ -30,7 +30,7 @@ class Command(BaseCommand):
 
         with transaction.atomic():
             # Orders first, then products, then what products depend on.
-            for model in (Order, Product, Category, Collection, Coupon, InventoryMovement, Banner, Testimonial, ContentDocument, NewsletterSubscriber, ContactMessage, ProductEvent, AuditLog):
+            for model in (Order, Product, Category, Collection, Coupon, InventoryMovement, Banner, Advertisement, Testimonial, ContentDocument, NewsletterSubscriber, ContactMessage, ProductEvent, AuditLog):
                 model.objects.all().delete()
             customers, _ = User.objects.filter(role__isnull=True).delete()
 

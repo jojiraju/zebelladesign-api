@@ -1,11 +1,13 @@
 import uuid
 
+from django.db.models import Q
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from catalog.models import Category, Collection, Product
-from content.models import Banner, ContentDocument, Testimonial
-from store.serializers.catalog import public_banner, public_category, public_collection, public_product, public_testimonial
+from content.models import Advertisement, Banner, ContentDocument, Testimonial
+from store.serializers.catalog import public_advertisement, public_banner, public_category, public_collection, public_product, public_testimonial
 from store.views.base import StoreView
 from uploads.refs import doc_to_urls
 
@@ -57,6 +59,17 @@ class DocumentView(StoreView):
 class BannersView(StoreView):
     def get(self, request):
         return Response([public_banner(b) for b in Banner.objects.filter(status="published")])
+
+
+class AdvertisementsView(StoreView):
+    """Homepage advertisement carousel: published, inside their dates (checked here, not left to the site), in CMS order."""
+
+    def get(self, request):
+        now = timezone.now()
+        ads = Advertisement.objects.filter(status="published").filter(
+            Q(starts_at__isnull=True) | Q(starts_at__lte=now), Q(ends_at__isnull=True) | Q(ends_at__gt=now),
+        ).exclude(desktop_image="", mobile_image="")
+        return Response([public_advertisement(a) for a in ads])
 
 
 class TestimonialsView(StoreView):

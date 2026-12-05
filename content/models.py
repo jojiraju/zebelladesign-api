@@ -34,6 +34,21 @@ class Banner(Publishable):
         ordering = ["order", "-created_at"]
 
 
+class Advertisement(Publishable):
+    """Homepage advertisement carousel slide: a ready-made picture (offer text is part of the image) and where it links."""
+
+    title = models.CharField(max_length=300)  # describes the picture for screen readers; not shown on the page
+    desktop_image = models.CharField(max_length=500, blank=True)
+    mobile_image = models.CharField(max_length=500, blank=True)
+    href = models.CharField(max_length=500, blank=True)
+    starts_at = models.DateTimeField(null=True, blank=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
+    order = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "-created_at"]
+
+
 class Testimonial(Publishable):
     name = models.CharField(max_length=200)
     location = models.CharField(max_length=200, blank=True)

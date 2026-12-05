@@ -1,8 +1,11 @@
+from datetime import timedelta
+
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from catalog.models import Category, Collection, Product, Variant
 from content import models as content_models
-from content.models import Banner, ContentDocument
+from content.models import Advertisement, Banner, ContentDocument
 from tests.conftest_catalog import category, collection
 
 WEBSITE_PRODUCT_KEYS = {
@@ -100,6 +103,19 @@ def test_banners_and_testimonials_published_only():
     assert [b["heading"] for b in banners] == ["Live"]
     assert banners[0]["desktopImage"].endswith("/media/b/a.webp")
     assert [t["name"] for t in get("content/testimonials").json()] == ["Asha"]
+
+
+def test_advertisements_published_in_date_and_with_a_picture():
+    now = timezone.now()
+    Advertisement.objects.create(title="Second", status="published", desktop_image="content/ads/b.webp", order=2)
+    Advertisement.objects.create(title="First", status="published", mobile_image="content/ads/a.webp", order=1)
+    Advertisement.objects.create(title="Draft", status="draft", desktop_image="content/ads/c.webp")
+    Advertisement.objects.create(title="No picture", status="published")
+    Advertisement.objects.create(title="Later", status="published", desktop_image="content/ads/d.webp", starts_at=now + timedelta(days=1))
+    Advertisement.objects.create(title="Over", status="published", desktop_image="content/ads/e.webp", ends_at=now - timedelta(days=1))
+    ads = get("content/advertisements").json()
+    assert [a["title"] for a in ads] == ["First", "Second"]
+    assert ads[0]["mobileImage"].endswith("/media/content/ads/a.webp") and ads[0]["desktopImage"] == ""
 
 
 def test_catalog_ignores_bad_authorization_header():
