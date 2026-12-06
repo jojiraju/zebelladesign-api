@@ -189,7 +189,7 @@ def test_rejects_zero_negative_and_fractional_quantities():
 def test_rejects_quantities_above_the_per_line_cap():
     big = product(variants=[variant(stock=500)])
     r = validate_cart_line(big, item(MAX_QTY_PER_LINE + 1))
-    assert r["ok"] is False and r["reason"] == "You can order at most 10 of an item."
+    assert r["ok"] is False and r["reason"] == f"You can order at most {MAX_QTY_PER_LINE} of an item."
 
 
 def test_rejects_more_than_is_available_counting_reserved_stock():

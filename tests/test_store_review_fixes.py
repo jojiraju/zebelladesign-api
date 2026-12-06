@@ -22,9 +22,9 @@ def test_duplicate_lines_are_merged_in_quote():
     q = quote([line, line])
     assert len(q["lines"]) == 1 and q["lines"][0]["quantity"] == 8
     assert q["valid"] is False and q["lines"][0]["issue"] == "Only 5 left."
-    big = make_product("big", stock=500)
-    ten = {"productId": str(big.pk), "variantId": "m", "quantity": 10}
-    assert quote([ten, ten, ten])["lines"][0]["issue"] == "You can order at most 10 of an item."
+    big = make_product("big", stock=5000)
+    many = {"productId": str(big.pk), "variantId": "m", "quantity": 400}
+    assert quote([many, many, many])["lines"][0]["issue"] == "You can order at most 999 of an item."
 
 
 def test_duplicate_lines_cannot_oversell_at_checkout():

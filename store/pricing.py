@@ -14,7 +14,7 @@ from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-MAX_QTY_PER_LINE = 10
+MAX_QTY_PER_LINE = 999  # a sanity bound only: the real limit is the stock on hand
 MAX_LINES = 50
 DEFAULT_TAX_PERCENT = 5
 
