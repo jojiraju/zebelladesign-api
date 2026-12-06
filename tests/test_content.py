@@ -121,3 +121,14 @@ def test_newsletter_read_only_newest_first(api_as):
     assert isinstance(r.data["results"][0]["createdAt"], int)
     assert client.post("/api/admin/newsletter", {"email": "a@x.com"}).status_code == 405
     assert api_as("editor").get("/api/admin/newsletter").status_code == 403
+
+
+def test_load_policies_fills_only_empty_policies():
+    from django.core.management import call_command
+
+    ContentDocument.objects.update_or_create(pk="store_settings", defaults={"data": {"policies": {"shipping": "<p>Mine</p>", "returns": "  "}, "footer": {"description": "kept"}}})
+    call_command("load_policies")
+    data = ContentDocument.objects.get(pk="store_settings").data
+    assert data["policies"]["shipping"] == "<p>Mine</p>"
+    assert all(data["policies"][k].strip().startswith("<p>") for k in ("returns", "privacy", "terms"))
+    assert data["footer"] == {"description": "kept"}

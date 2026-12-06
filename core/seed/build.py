@@ -395,7 +395,7 @@ class Builder:
             "social": {"instagram": "https://www.instagram.com/", "facebook": "https://www.facebook.com/", "pinterest": "https://www.pinterest.com/", "youtube": "https://www.youtube.com/"},
             "footer": {"description": "Contemporary ethnic and festive wear, designed with care and made to be remembered."},
             "newsletter": {"enabled": True, "heading": "Join the Zebella list", "consent": "By subscribing you agree to receive occasional emails about new collections. Unsubscribe anytime."},
-            "policies": DATA["policies"],
+            "policies": json.loads((Path(__file__).resolve().parents[2] / "content" / "default_policies.json").read_text(encoding="utf-8")),
             "faq": [
                 {"q": "How do I find my size?", "a": "<p>Use the size guide on each product page. For a custom fit, message us with your measurements.</p>"},
                 {"q": "How long does delivery take?", "a": "<p>Standard delivery takes 5–8 business days across India.</p>"},

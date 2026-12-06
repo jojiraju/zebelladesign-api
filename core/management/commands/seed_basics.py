@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 
 from catalog.models import Category, Collection
+from content.management.commands.load_policies import fill_default_policies
 from content.models import ContentDocument
 
 BRAND = "Zebella Designs"
@@ -24,7 +25,7 @@ COLLECTIONS = [
 
 
 class Command(BaseCommand):
-    help = "Add the categories, collections and delivery settings a new store needs. Existing ones are left as they are."
+    help = "Add the categories, collections, delivery settings and starter policies a new store needs. Existing ones are left as they are."
 
     def handle(self, *args, **opts):
         added = 0
@@ -42,6 +43,7 @@ class Command(BaseCommand):
             added += created
         self.stdout.write(self.style.SUCCESS(f"Added {added} categories and collections."))
         self._shipping_defaults()
+        fill_default_policies()
 
     def _shipping_defaults(self):
         """Delivery charges and GST rate the website's checkout needs. Values already set in the CMS are kept."""
