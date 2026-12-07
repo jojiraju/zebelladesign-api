@@ -23,8 +23,22 @@ def order_link(order) -> str:
     return f"{settings.SITE_URL}/order-tracking"
 
 
-def logo_url() -> str:
-    return getattr(settings, "EMAIL_LOGO_URL", "") or f"{settings.SITE_URL}/brand/logo-wordmark.png"
+def brand_url(name: str) -> str:
+    """A logo image from the website's /brand folder (EMAIL_BRAND_URL overrides the folder, e.g. for previews)."""
+    return f"{getattr(settings, 'EMAIL_BRAND_URL', '') or settings.SITE_URL + '/brand'}/{name}"
+
+
+def _logo() -> str:
+    """The ZB mark beside the ZE BELLA wordmark, like the website header."""
+    return (
+        f'<a href="{escape(settings.SITE_URL)}" style="text-decoration:none">'
+        '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto"><tr>'
+        f'<td valign="middle" style="padding-right:12px"><img src="{escape(brand_url("logo-mark.png"))}" width="58" height="48" alt="ZB"'
+        ' style="display:block;width:58px;height:48px;border:0"></td>'
+        f'<td valign="middle"><img src="{escape(brand_url("logo-wordmark.png"))}" width="152" height="25" alt="ZE BELLA"'
+        f' style="display:block;width:152px;height:25px;border:0;font:400 24px {SERIF};color:{ROSE};letter-spacing:.2em"></td>'
+        "</tr></table></a>"
+    )
 
 
 def _button(label: str, href: str) -> str:
@@ -158,9 +172,7 @@ def page(*, heading: str, preheader: str, body: str, footer_question: str, foote
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{CREAM}"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
 <tr><td align="center" style="padding:8px 0 24px">
-<a href="{escape(site)}" style="text-decoration:none"><img src="{escape(logo_url())}" width="180" alt="ZE BELLA"
- style="display:block;width:180px;height:auto;border:0;font:400 28px {SERIF};color:{ROSE};letter-spacing:.2em"></a>
-<div style="font:400 10px {SANS};color:{MUTED};letter-spacing:.4em;margin-top:8px">DESIGNS</div>
+{_logo()}
 </td></tr>
 <tr><td style="background:#ffffff;border-radius:16px;padding:36px 32px;border:1px solid {LINE}">{body}</td></tr>
 <tr><td align="center" style="padding:24px 16px;font:400 12px/1.7 {SANS};color:{MUTED}">

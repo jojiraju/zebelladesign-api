@@ -112,7 +112,7 @@ def test_status_emails_have_designed_html_with_product_photo(act, mailoutbox, se
     html = _html(mailoutbox[0])
     assert f"{settings.MEDIA_URL}products/gown.webp" in html
     assert "Your order is on its way" in html and "T123" in html and order.items.first().name in html
-    assert "/brand/logo-wordmark.png" in html
+    assert "/brand/logo-mark.png" in html and "/brand/logo-wordmark.png" in html
 
 
 @pytest.mark.parametrize(("start", "move", "heading"), [

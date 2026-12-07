@@ -25,7 +25,7 @@ def test_new_customer_gets_designed_welcome_email(sign_up, mailoutbox, settings)
     assert "welcome" in mail.subject.lower()
     html = _html(mail)
     assert "Welcome to Zebella Designs" in html and "Priya" in html
-    assert settings.SITE_URL in html and "/brand/logo-wordmark.png" in html
+    assert settings.SITE_URL in html and "/brand/logo-mark.png" in html and "/brand/logo-wordmark.png" in html
     assert settings.SITE_URL in mail.body
 
 
