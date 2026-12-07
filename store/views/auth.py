@@ -15,6 +15,7 @@ from accounts.models import User
 from store import emails
 from store.auth import bearer_token, end_session, end_sessions, issue_session
 from store.models import CustomerProfile
+from store.welcome import send_welcome
 from store.serializers.accounts import (
     LoginSerializer,
     RegisterSerializer,
@@ -44,6 +45,7 @@ class RegisterView(Throttled):
             with transaction.atomic():
                 user = User.objects.create_user(email=d["email"], password=d["password"], name=d["name"], username=d["username"])
                 CustomerProfile.objects.create(user=user, display_name=d["name"])
+                transaction.on_commit(lambda: send_welcome(user.pk))
         except IntegrityError as exc:  # Two sign-ups racing for the same name or email.
             raise ValidationError({"username": ["This username or email is already registered."]}) from exc
         token = issue_session(user)

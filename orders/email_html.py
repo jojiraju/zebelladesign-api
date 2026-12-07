@@ -125,7 +125,6 @@ def note_box(title: str, text: str) -> str:
 
 def render(order, *, preheader: str, heading: str, intro: str, steps: int | None = None, extra: str = "",
            show_totals: bool = False, show_address: bool = False, button: tuple[str, str] | None = None) -> str:
-    site = settings.SITE_URL
     body = (
         f'<div style="font:400 12px {SANS};color:{MUTED};letter-spacing:.14em">ORDER {escape(order.pk)}</div>'
         f'<h1 style="margin:10px 0 0;font:400 30px/1.2 {SERIF};color:{INK}">{escape(heading)}</h1>'
@@ -138,6 +137,19 @@ def render(order, *, preheader: str, heading: str, intro: str, steps: int | None
         + (_totals(order) if show_totals else "")
         + (_address(order) if show_address else "")
     )
+    return page(heading=heading, preheader=preheader, body=body, footer_question="Questions about your order?")
+
+
+def simple(*, preheader: str, heading: str, paragraphs: list[str], button: tuple[str, str] | None = None) -> str:
+    """A branded email that isn't about an order, such as the welcome email."""
+    body = f'<h1 style="margin:0;font:400 30px/1.2 {SERIF};color:{INK}">{escape(heading)}</h1>' + "".join(
+        f'<p style="margin:14px 0 0;font:400 15px/1.65 {SANS};color:{MUTED}">{escape(p)}</p>' for p in paragraphs
+    ) + (_button(*button) if button else "")
+    return page(heading=heading, preheader=preheader, body=body, footer_question="Questions?")
+
+
+def page(*, heading: str, preheader: str, body: str, footer_question: str) -> str:
+    site = settings.SITE_URL
     return f"""<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><title>{escape(heading)}</title></head>
@@ -152,7 +164,7 @@ def render(order, *, preheader: str, heading: str, intro: str, steps: int | None
 </td></tr>
 <tr><td style="background:#ffffff;border-radius:16px;padding:36px 32px;border:1px solid {LINE}">{body}</td></tr>
 <tr><td align="center" style="padding:24px 16px;font:400 12px/1.7 {SANS};color:{MUTED}">
-Questions about your order? <a href="{escape(site)}/contact" style="color:{ROSE_DEEP}">Contact us</a><br>
+{escape(footer_question)} <a href="{escape(site)}/contact" style="color:{ROSE_DEEP}">Contact us</a><br>
 <a href="{escape(site)}" style="color:{MUTED};text-decoration:none">Zebella Designs</a>
 </td></tr>
 </table></td></tr></table></body></html>"""
