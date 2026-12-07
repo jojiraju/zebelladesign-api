@@ -67,3 +67,11 @@ def test_confirm_runs_password_validators(mailoutbox):
     reset("priya")
     r = confirm(token_from(mailoutbox[0]), "12345678")
     assert r.status_code == 400 and "password" in r.json()["fields"]
+
+
+def test_reset_email_has_branded_html_with_link(mailoutbox, settings):
+    customer_client()
+    reset("priya")
+    html = next(c for c, kind in mailoutbox[0].alternatives if kind == "text/html")
+    assert "Reset your password" in html and "/brand/logo-mark.png" in html
+    assert f'href="{settings.SITE_URL}/reset-password?token={token_from(mailoutbox[0])}"' in html

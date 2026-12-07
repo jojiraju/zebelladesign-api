@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
 from accounts.models import User
+from orders import email_html as design
 from store import emails
 from store.auth import bearer_token, end_session, end_sessions, issue_session
 from store.models import CustomerProfile
@@ -131,12 +132,24 @@ class PasswordResetView(Throttled):
         user = find_customer(identifier) if isinstance(identifier, str) and identifier.strip() else None
         if user is not None and user.is_active and user.role is None:
             link = f"{settings.SITE_URL}/reset-password?token={reset_token(user)}"
+            hello = f"Hi {(user.name or '').split()[0] if (user.name or '').split() else 'there'},"
             emails.send(
                 user.email,
                 "Reset your Zebella Designs password",
-                f"Hello {user.name or 'there'},\n\n"
+                f"{hello}\n\n"
                 f"Use this link to choose a new password. It works once and expires in 24 hours:\n{link}\n\n"
                 "If you didn't ask for this, you can ignore this email.\n\nZebella Designs",
+                html=design.simple(
+                    preheader="Choose a new password for your Zebella Designs account.",
+                    heading="Reset your password",
+                    paragraphs=[
+                        hello,
+                        "We got a request to reset the password for your Zebella Designs account. "
+                        "Tap the button to choose a new one. The link works once and expires in 24 hours.",
+                        "If you didn't ask for this, you can ignore this email. Your password stays the same.",
+                    ],
+                    button=("Choose a new password", link),
+                ),
             )
         return Response({"ok": True})
 
