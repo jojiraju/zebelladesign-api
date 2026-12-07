@@ -9,6 +9,7 @@ from audit.service import record
 from catalog.models import Variant
 from catalog.services import adjust_stock
 from orders.gateway import GatewayError, GatewayNotConfigured, GatewayRejected, get_gateway
+from orders import notifications
 from orders.models import Order, OrderNote, Refund
 
 NEXT_STATUS = {
@@ -56,6 +57,12 @@ def change_status(actor, order_id: str, status: str) -> Order:
     order.fulfillment_status = status
     order.save()
     record(actor, "order.status", order.pk, {"to": status})
+    if status == "shipped":
+        transaction.on_commit(lambda: notifications.send_shipped(order.pk))
+    elif status == "delivered":
+        transaction.on_commit(lambda: notifications.send_delivered(order.pk))
+    elif status == "cancelled" and order.payment_status == "refund_pending":
+        transaction.on_commit(lambda: notifications.send_cancelled(order.pk))
     return order
 
 
@@ -78,6 +85,8 @@ def save_tracking(actor, order_id: str, carrier: str, tracking_number: str, url:
         raise ValidationError("Carrier and tracking number are required.")
     if order.payment_status != "paid" or order.fulfillment_status == "cancelled":
         raise ValidationError("Tracking can only be added to a paid, active order.")
+    # The customer hears once: when tracking ships the order, or when it is the first tracking for a shipped order.
+    tell_customer = order.fulfillment_status == "packed" or (order.fulfillment_status == "shipped" and not order.tracking)
     order.tracking = {
         "carrier": carrier,
         "trackingNumber": tracking_number,
@@ -88,6 +97,8 @@ def save_tracking(actor, order_id: str, carrier: str, tracking_number: str, url:
         order.fulfillment_status = "shipped"
     order.save()
     record(actor, "order.tracking", order.pk, {"carrier": carrier})
+    if tell_customer:
+        transaction.on_commit(lambda: notifications.send_shipped(order.pk))
     return order
 
 
