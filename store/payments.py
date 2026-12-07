@@ -11,7 +11,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 from catalog.models import Coupon, InventoryMovement, Product
 from orders.gateway import GatewayError, GatewayNotConfigured, PaymentInfo, get_gateway, verify_webhook_signature
 from orders.models import Order, OrderNote
-from store import emails
+from orders import notifications
 from store.cart import remove_lines
 from store.checkout import lock_variants
 
@@ -70,19 +70,8 @@ def mark_paid(order_id: str, payment: PaymentInfo) -> Order:
     if order.user_id:
         remove_lines(order.user, [{"productId": i.product_ref, "variantId": i.variant_key, "quantity": i.quantity} for i in items])
     if can_fill:
-        transaction.on_commit(lambda: _send_confirmation(order.pk))
+        transaction.on_commit(lambda: notifications.send_confirmation(order.pk))
     return order
-
-
-def _send_confirmation(order_id: str) -> None:
-    order = Order.objects.prefetch_related("items").get(pk=order_id)
-    lines = "\n".join(f"- {i.name}{f' ({i.size})' if i.size else ''} x {i.quantity}" for i in order.items.all())
-    emails.send(
-        order.email,
-        f"Your Zebella Designs order {order.pk} is confirmed",
-        f"Thank you for your order.\n\nOrder {order.pk}\n{lines}\n\nTotal paid: Rs {order.total / 100:,.2f}\n\n"
-        "We'll email you again when it ships.\n\nZebella Designs",
-    )
 
 
 def _check_and_mark(order: Order, payment: PaymentInfo) -> str:

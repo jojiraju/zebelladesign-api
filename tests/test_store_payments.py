@@ -47,6 +47,8 @@ def test_verify_marks_paid_and_takes_stock(mailoutbox, django_capture_on_commit_
     assert Coupon.objects.get(code="TEN").used_count == 1
     assert Cart.objects.get().items == [{"productId": str(p.pk), "variantId": "m", "quantity": 1}, {"productId": "other", "variantId": "x", "quantity": 1}]
     assert len(mailoutbox) == 1 and o.pk in mailoutbox[0].subject
+    html = [c for c, kind in mailoutbox[0].alternatives if kind == "text/html"]
+    assert html and "Thank you for your order" in html[0]
 
 
 def test_verify_twice_is_one_payment():

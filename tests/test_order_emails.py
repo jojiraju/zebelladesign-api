@@ -97,3 +97,36 @@ class BrokenBackend:
 
     def send_messages(self, messages):
         raise OSError("mail server down")
+
+
+def _html(mail):
+    alternatives = [content for content, kind in mail.alternatives if kind == "text/html"]
+    assert len(alternatives) == 1, "email should carry a designed HTML version"
+    return alternatives[0]
+
+
+def test_status_emails_have_designed_html_with_product_photo(act, mailoutbox, settings):
+    order = make_order(status="packed")
+    order.items.update(image="products/gown.webp")
+    act(order, tracking())
+    html = _html(mailoutbox[0])
+    assert f"{settings.MEDIA_URL}products/gown.webp" in html
+    assert "Your order is on its way" in html and "T123" in html and order.items.first().name in html
+    assert "/brand/logo-wordmark.png" in html
+
+
+@pytest.mark.parametrize(("start", "move", "heading"), [
+    ("shipped", "delivered", "Your order has been delivered"),
+    ("processing", "cancelled", "Your order has been cancelled"),
+])
+def test_other_status_emails_have_html(act, mailoutbox, start, move, heading):
+    act(make_order(status=start), status(move))
+    assert heading in _html(mailoutbox[0])
+
+
+def test_html_escapes_customer_text(act, mailoutbox):
+    order = make_order(status="packed")
+    order.items.update(name="<script>x</script>")
+    act(order, status("shipped"))
+    html = _html(mailoutbox[0])
+    assert "<script>x" not in html and "&lt;script&gt;" in html
