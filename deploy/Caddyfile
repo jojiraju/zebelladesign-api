@@ -48,6 +48,13 @@ http://holding.invalid {$HOLDING_DOMAINS} {
 	file_server
 }
 
+# Other names for the website (e.g. "www.zebelladesigns.com") send visitors to WEB_DOMAIN.
+# WEB_ALIASES in .env lists them; empty = none. (http://alias.invalid is a placeholder, as above.)
+http://alias.invalid {$WEB_ALIASES} {
+	import tls_{$TLS_MODE:auto}
+	redir https://{$WEB_DOMAIN}{uri} permanent
+}
+
 # The customer website. web_auth.caddy holds its password while the site is a demo
 # (set it with ./set_site_password.sh); an empty file opens the site to everyone.
 {$WEB_DOMAIN} {

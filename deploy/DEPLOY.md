@@ -66,7 +66,7 @@ HOLDING_DOMAINS="zebelladesigns.com, www.zebelladesigns.com"
 HOLDING_DIR=/var/www/zebelladesigns/html
 ```
 
-then run `docker compose up -d caddy`. On launch day, empty `HOLDING_DOMAINS` and set `WEB_DOMAIN` to the main domain.
+then run `docker compose up -d caddy`. On launch day, empty `HOLDING_DOMAINS`, set `WEB_DOMAIN` to the main domain, and list its other names in `WEB_ALIASES` (for example `WEB_ALIASES=www.zebelladesigns.com`) so they redirect to it.
 
 ## 3. First deploy
 
