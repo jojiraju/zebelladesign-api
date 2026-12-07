@@ -70,6 +70,8 @@ class NewsletterSubscriber(models.Model):
     email = models.EmailField()
     source = models.CharField(max_length=60, blank=True)
     created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    # When this subscriber last got the weekly new-arrivals email.
+    last_digest_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

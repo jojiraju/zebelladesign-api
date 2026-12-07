@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from store.views import auth, cart, catalog, checkout, forms, orders, payments
+from store.views import auth, cart, catalog, checkout, forms, orders, payments, unsubscribe
 from store.views.base import StoreNotFound
 
 urlpatterns = [
@@ -32,5 +32,6 @@ urlpatterns = [
     path("orders/<str:order_id>", orders.OrderDetailView.as_view()),
     path("contact", forms.ContactView.as_view()),
     path("newsletter", forms.NewsletterView.as_view()),
+    path("newsletter/unsubscribe", unsubscribe.unsubscribe),
     re_path(r"^.*$", StoreNotFound.as_view()),
 ]

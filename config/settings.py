@@ -28,6 +28,8 @@ RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", default="")
 SITE_URL = env("SITE_URL", default="http://localhost:3000").rstrip("/")
 PAYMENT_HOLD_MINUTES = env.int("PAYMENT_HOLD_MINUTES", default=30)
 STORE_CONTACT_EMAIL = env("STORE_CONTACT_EMAIL", default="")
+# Most new-arrivals emails per daily run; Brevo free plan allows 300/day shared with order emails.
+NEWSLETTER_DAILY_LIMIT = env.int("NEWSLETTER_DAILY_LIMIT", default=150)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Zebella Designs <no-reply@localhost>")
 EMAIL_BACKEND = env(
     "EMAIL_BACKEND",

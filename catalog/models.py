@@ -88,9 +88,18 @@ class Product(Timestamped):
     sold_count = models.PositiveIntegerField(default=0)
     seo = models.JSONField(default=dict, blank=True)
     is_demo = models.BooleanField(default=False)
+    # When the product first went on sale; the weekly new-arrivals email uses it.
+    published_at = models.DateTimeField(null=True, blank=True, db_index=True)
 
     class Meta:
         ordering = ["-created_at"]
+
+    def save(self, *args, **kwargs):
+        if self.status == self.Status.PUBLISHED and self.published_at is None:
+            self.published_at = timezone.now()
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = {*kwargs["update_fields"], "published_at"}
+        super().save(*args, **kwargs)
 
     @property
     def collection_ids(self):

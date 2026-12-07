@@ -148,7 +148,7 @@ def simple(*, preheader: str, heading: str, paragraphs: list[str], button: tuple
     return page(heading=heading, preheader=preheader, body=body, footer_question="Questions?")
 
 
-def page(*, heading: str, preheader: str, body: str, footer_question: str) -> str:
+def page(*, heading: str, preheader: str, body: str, footer_question: str, footer_extra: str = "") -> str:
     site = settings.SITE_URL
     return f"""<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -165,6 +165,45 @@ def page(*, heading: str, preheader: str, body: str, footer_question: str) -> st
 <tr><td style="background:#ffffff;border-radius:16px;padding:36px 32px;border:1px solid {LINE}">{body}</td></tr>
 <tr><td align="center" style="padding:24px 16px;font:400 12px/1.7 {SANS};color:{MUTED}">
 {escape(footer_question)} <a href="{escape(site)}/contact" style="color:{ROSE_DEEP}">Contact us</a><br>
-<a href="{escape(site)}" style="color:{MUTED};text-decoration:none">Zebella Designs</a>
+<a href="{escape(site)}" style="color:{MUTED};text-decoration:none">Zebella Designs</a>{footer_extra}
 </td></tr>
 </table></td></tr></table></body></html>"""
+
+
+def _product_card(p: dict) -> str:
+    image = (
+        f'<img src="{escape(p["image"])}" width="250" alt="{escape(p["name"])}" '
+        f'style="display:block;width:100%;max-width:250px;height:auto;border-radius:10px;background:{CREAM}">'
+        if p["image"] else f'<div style="width:100%;padding-top:125%;border-radius:10px;background:{CREAM}"></div>'
+    )
+    price = f'<span style="color:{ROSE_DEEP};font-weight:600">{rupees(p["price"])}</span>'
+    if p.get("was"):
+        price += f' <span style="color:{MUTED};text-decoration:line-through;font-size:12px">{rupees(p["was"])}</span>'
+    return (
+        f'<td width="50%" valign="top" style="padding:8px">'
+        f'<a href="{escape(p["url"])}" style="text-decoration:none">{image}'
+        f'<div style="font:400 15px/1.3 {SERIF};color:{INK};margin-top:10px">{escape(p["name"])}</div>'
+        f'<div style="font:400 14px {SANS};margin-top:4px">{price}</div></a></td>'
+    )
+
+
+def new_arrivals(*, products: list[dict], shop_url: str, unsubscribe_url: str) -> str:
+    """The weekly email: a two-column grid of this week's new products."""
+    rows = []
+    for i in range(0, len(products), 2):
+        pair = products[i:i + 2]
+        cells = "".join(_product_card(p) for p in pair) + ("" if len(pair) == 2 else '<td width="50%"></td>')
+        rows.append(f"<tr>{cells}</tr>")
+    body = (
+        f'<div style="font:600 11px {SANS};color:{ROSE_DEEP};letter-spacing:.14em">JUST ARRIVED</div>'
+        f'<h1 style="margin:10px 0 0;font:400 30px/1.2 {SERIF};color:{INK}">New this week at Zebella</h1>'
+        f'<p style="margin:14px 0 18px;font:400 15px/1.65 {SANS};color:{MUTED}">Fresh pieces just landed in the shop. Here&rsquo;s a first look.</p>'
+        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 -8px">{"".join(rows)}</table>'
+        + _button("See all new arrivals", shop_url)
+    )
+    unsubscribe = (
+        f'<br><span style="font-size:11px">You get this because you subscribed to Zebella Designs news. '
+        f'<a href="{escape(unsubscribe_url)}" style="color:{MUTED}">Unsubscribe</a></span>'
+    )
+    return page(heading="New this week at Zebella", preheader="Fresh pieces just landed at Zebella Designs.",
+                body=body, footer_question="Questions?", footer_extra=unsubscribe)
