@@ -162,6 +162,12 @@ def simple(*, preheader: str, heading: str, paragraphs: list[str], button: tuple
     return page(heading=heading, preheader=preheader, body=body, footer_question="Questions?")
 
 
+def _contact_line(question: str, site: str) -> str:
+    if not question:
+        return ""
+    return f'{escape(question)} <a href="{escape(site)}/contact" style="color:{ROSE_DEEP}">Contact us</a><br>'
+
+
 def page(*, heading: str, preheader: str, body: str, footer_question: str, footer_extra: str = "") -> str:
     site = settings.SITE_URL
     return f"""<!doctype html>
@@ -176,7 +182,7 @@ def page(*, heading: str, preheader: str, body: str, footer_question: str, foote
 </td></tr>
 <tr><td style="background:#ffffff;border-radius:16px;padding:36px 32px;border:1px solid {LINE}">{body}</td></tr>
 <tr><td align="center" style="padding:24px 16px;font:400 12px/1.7 {SANS};color:{MUTED}">
-{escape(footer_question)} <a href="{escape(site)}/contact" style="color:{ROSE_DEEP}">Contact us</a><br>
+{_contact_line(footer_question, site)}
 <a href="{escape(site)}" style="color:{MUTED};text-decoration:none">Zebella Designs</a>{footer_extra}
 </td></tr>
 </table></td></tr></table></body></html>"""
@@ -219,3 +225,26 @@ def new_arrivals(*, products: list[dict], shop_url: str, unsubscribe_url: str) -
     )
     return page(heading="New this week at Zebella", preheader="Fresh pieces just landed at Zebella Designs.",
                 body=body, footer_question="Questions?", footer_extra=unsubscribe)
+
+
+def contact_message(*, name: str, email: str, topic: str, message: str) -> str:
+    """Sent to the shop when someone uses the website's contact form."""
+    row = lambda label, value: (
+        f'<div style="font:400 14px/1.8 {SANS};color:{MUTED}">{label}: <span style="color:{INK};font-weight:600">{value}</span></div>'
+    )
+    who = (
+        row("Name", escape(name))
+        + row("Email", f'<a href="mailto:{escape(email)}" style="color:{ROSE_DEEP}">{escape(email)}</a>')
+        + row("Topic", escape(topic or "General"))
+    )
+    text = escape(message).replace("\r\n", "\n").replace("\n", "<br>")
+    body = (
+        f'<div style="font:600 11px {SANS};color:{ROSE_DEEP};letter-spacing:.14em">CONTACT FORM</div>'
+        f'<h1 style="margin:10px 0 0;font:400 30px/1.2 {SERIF};color:{INK}">New message from your website</h1>'
+        f'<p style="margin:14px 0 0;font:400 15px/1.65 {SANS};color:{MUTED}">Reply to this email to answer {escape(name)} directly.</p>'
+        + _box("From", who)
+        + _box("Message", f'<div style="font:400 15px/1.7 {SANS};color:{INK}">{text}</div>')
+        + _button(f"Reply to {name}", f"mailto:{email}")
+    )
+    return page(heading="New message from your website", preheader=f"{name}: {message[:90]}", body=body,
+                footer_question="", footer_extra="<br>Sent from the contact form on your website.")

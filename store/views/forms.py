@@ -2,7 +2,7 @@ import logging
 
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.core.mail import EmailMessage
+from django.core.mail import EmailMultiAlternatives
 from django.core.validators import validate_email
 from django.db import IntegrityError
 from rest_framework.exceptions import ValidationError
@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
 from content.models import ContactMessage, NewsletterSubscriber
+from orders import email_html as design
 from store.views.base import StoreView
 from store.views.cart import body_of
 
@@ -53,13 +54,17 @@ class ContactView(StoreView):
         )
         if settings.STORE_CONTACT_EMAIL:
             try:
-                EmailMessage(
+                mail = EmailMultiAlternatives(
                     subject=f"Website message: {msg.topic or 'General'} — {msg.name}",
-                    body=f"From: {msg.name} <{msg.email}>\nTopic: {msg.topic or '-'}\n\n{msg.message}",
+                    body=f"From: {msg.name}\nEmail: {msg.email}\nTopic: {msg.topic or '-'}\n\n{msg.message}",
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     to=[settings.STORE_CONTACT_EMAIL],
                     reply_to=[msg.email],
-                ).send()
+                )
+                mail.attach_alternative(design.contact_message(
+                    name=msg.name, email=msg.email, topic=msg.topic, message=msg.message,
+                ), "text/html")
+                mail.send()
             except OSError:
                 logger.exception("Could not email contact message %s", msg.pk)
         return Response({"ok": True})

@@ -24,6 +24,17 @@ def test_contact_stores_message(settings, mailoutbox):
     assert mailoutbox[0].reply_to == ["asha@x.com"]
 
 
+def test_contact_email_is_branded_and_shows_sender(settings, mailoutbox):
+    settings.STORE_CONTACT_EMAIL = "hello@zebella.test"
+    post("contact", {**MESSAGE, "message": "Line one <b>" + chr(10) + "Line two"})
+    mail = mailoutbox[0]
+    html = next(c for c, kind in mail.alternatives if kind == "text/html")
+    assert "New message from your website" in html and "/brand/logo-mark.png" in html
+    assert 'href="mailto:asha@x.com"' in html and "Sizing" in html
+    assert "Line one &lt;b&gt;<br>Line two" in html
+    assert "Email: asha@x.com" in mail.body  # no <angle brackets>: Gmail hides them
+
+
 def test_contact_without_store_email_sends_nothing(mailoutbox):
     post("contact", MESSAGE)
     assert ContactMessage.objects.count() == 1 and mailoutbox == []
