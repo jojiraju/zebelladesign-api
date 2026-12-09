@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils.text import slugify
 from rest_framework.exceptions import NotFound, ValidationError
 
@@ -84,6 +85,28 @@ def update_product(actor, product: Product, data: dict) -> Product:
     else:
         record(actor, "product.update", str(product.pk), {"name": product.name})
     return Product.objects.prefetch_related("variants", "collections").get(pk=product.pk)
+
+
+class DeleteRefused(Exception):
+    """The product can't be deleted; the message says why."""
+
+
+@transaction.atomic
+def delete_product(actor, product: Product) -> None:
+    """Permanently delete an archived product that no order has ever included.
+
+    Anything ever ordered stays (archived) so past orders, invoices and reports keep their product.
+    """
+    from orders.models import OrderItem
+
+    product = Product.objects.select_for_update().get(pk=product.pk)
+    if product.status != Product.Status.ARCHIVED:
+        raise DeleteRefused("Archive this product first, then you can delete it permanently.")
+    if OrderItem.objects.filter(Q(product=product) | Q(product_ref=str(product.pk))).exists():
+        raise DeleteRefused("This product is in a customer order, so it can't be deleted. It stays archived instead.")
+    pk, name = str(product.pk), product.name
+    product.delete()
+    record(actor, "product.delete", pk, {"name": name})
 
 
 @transaction.atomic

@@ -1,6 +1,6 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import Http404
-from rest_framework import generics, mixins, viewsets
+from rest_framework import generics, mixins, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -47,7 +47,8 @@ class CouponViewSet(AuditedModelViewSet):
 
 
 class ProductViewSet(
-    mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin, mixins.UpdateModelMixin, viewsets.GenericViewSet
+    mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin, mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin, viewsets.GenericViewSet,
 ):
     queryset = Product.objects.prefetch_related("variants", "collections")
     serializer_class = ProductSerializer
@@ -55,6 +56,13 @@ class ProductViewSet(
 
     def get_permissions(self):
         return [IsStaffRole() if self.request.method == "GET" else HasPerm("catalog:write")()]
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            services.delete_product(request.user, self.get_object())
+        except services.DeleteRefused as exc:
+            return Response({"message": str(exc)}, status=status.HTTP_409_CONFLICT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def get_object(self):
         try:

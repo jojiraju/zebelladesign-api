@@ -142,9 +142,35 @@ def test_deleting_category_in_use_is_409(editor):
     assert r.data["message"]
 
 
-def test_products_cannot_be_hard_deleted(editor):
+def test_live_product_must_be_archived_before_delete(editor):
     d = create(editor)
-    assert editor.delete(f"{URL}/{d['id']}").status_code == 405
+    r = editor.delete(f"{URL}/{d['id']}")
+    assert r.status_code == 409 and "Archive" in r.data["message"]
+    assert Product.objects.filter(pk=d["id"]).exists()
+
+
+def test_archived_never_ordered_product_is_deleted_for_good(editor):
+    d = create(editor, status="archived")
+    r = editor.delete(f"{URL}/{d['id']}")
+    assert r.status_code == 204
+    assert not Product.objects.filter(pk=d["id"]).exists() and not Variant.objects.filter(product_id=d["id"]).exists()
+    assert AuditLog.objects.filter(action="product.delete", target=d["id"]).exists()
+
+
+@pytest.mark.parametrize("payment", ["paid", "pending", "failed"])
+def test_ordered_product_is_never_deleted(editor, payment):
+    from tests.conftest_orders import make_order
+
+    product = make_order(payment=payment).items.get().product
+    Product.objects.filter(pk=product.pk).update(status="archived")
+    r = editor.delete(f"{URL}/{product.pk}")
+    assert r.status_code == 409 and "order" in r.data["message"]
+    assert Product.objects.filter(pk=product.pk).exists()
+
+
+def test_viewer_cannot_delete(api_as, editor):
+    d = create(editor, status="archived")
+    assert api_as("fulfillment").delete(f"{URL}/{d['id']}").status_code == 403
 
 
 def test_large_limit_allowed_and_count_available(editor):
