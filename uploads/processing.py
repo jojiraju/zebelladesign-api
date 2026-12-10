@@ -29,7 +29,7 @@ def process_image(file) -> ContentFile:
         has_alpha = img.mode in ("RGBA", "LA", "PA") or "transparency" in img.info
         img = img.convert("RGBA" if has_alpha else "RGB")
         out = BytesIO()
-        img.save(out, "WEBP", quality=82)
+        img.save(out, "WEBP", quality=92, method=6)  # high quality: Next re-encodes it again when serving
     except ValidationError:
         raise
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError, RuntimeError, Image.DecompressionBombError) as exc:
