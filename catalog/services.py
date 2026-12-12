@@ -22,12 +22,24 @@ def _unique_slug(data: dict, name: str, exclude_pk=None) -> str:
     return slug
 
 
+def _unique_sku(sku: str, exclude_pk=None) -> str:
+    """SKUs identify one product each (archived ones included), ignoring case and spaces."""
+    sku = (sku or "").strip()
+    clash = Product.objects.filter(sku__iexact=sku)
+    if exclude_pk:
+        clash = clash.exclude(pk=exclude_pk)
+    if sku and clash.exists():
+        raise ValidationError(f"Another product already uses the SKU {sku.upper()}. Give this one its own code.")
+    return sku
+
+
 @transaction.atomic
 def create_product(actor, data: dict) -> Product:
     data = dict(data)
     variants = data.pop("variants", [])
     collection_ids = data.pop("collection_ids", [])
     data["slug"] = _unique_slug(data, data["name"])
+    data["sku"] = _unique_sku(data.get("sku", ""))
     product = Product.objects.create(**data)
     product.collections.set(collection_ids)
     for position, v in enumerate(variants):
@@ -73,6 +85,8 @@ def update_product(actor, product: Product, data: dict) -> Product:
     collection_ids = data.pop("collection_ids", None)
     if "slug" in data or "name" in data:
         data["slug"] = _unique_slug({"slug": data.get("slug", product.slug)}, data.get("name", product.name), product.pk)
+    if "sku" in data:
+        data["sku"] = _unique_sku(data["sku"], product.pk)
     for field, value in data.items():
         setattr(product, field, value)
     product.save()
