@@ -189,3 +189,22 @@ def test_all_staff_read_only_catalog_writes(api_as):
     fulfil = api_as("fulfillment")
     assert fulfil.get(URL).status_code == 200
     assert fulfil.post(URL, product_body()).status_code == 403
+
+
+def test_sku_must_be_unique_ignoring_case(editor):
+    create(editor, name="Rose Gown", sku="ZB-01")
+    r = editor.post(URL, product_body(name="Lily Frock", sku="zb-01 "))
+    assert r.status_code == 400 and "Another product already uses the SKU ZB-01" in r.data["message"]
+
+
+def test_sku_of_archived_product_stays_taken(editor):
+    create(editor, name="Old Gown", sku="ZB-02", status="archived")
+    assert editor.post(URL, product_body(name="New Gown", sku="ZB-02")).status_code == 400
+
+
+def test_editing_keeps_own_sku_but_cannot_take_another(editor):
+    a = create(editor, name="Rose Gown", sku="ZB-03")
+    create(editor, name="Lily Frock", sku="ZB-04")
+    assert editor.put(f"{URL}/{a['id']}", product_body(name="Rose Gown", slug=a["slug"], sku="ZB-03")).status_code == 200
+    r = editor.patch(f"{URL}/{a['id']}", {"sku": "ZB-04"})
+    assert r.status_code == 400 and "ZB-04" in r.data["message"]

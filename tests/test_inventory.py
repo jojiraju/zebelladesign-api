@@ -55,7 +55,7 @@ def test_bad_input_is_400(staff, pid, over):
 
 
 def test_movements_newest_first_and_scoped(staff, api_as, pid):
-    other = api_as("editor").post("/api/admin/products", product_body(slug="other", name="Other")).data["id"]
+    other = api_as("editor").post("/api/admin/products", product_body(slug="other", name="Other", sku="ZB-OTHER")).data["id"]
     InventoryMovement.objects.filter(product_id=pid).update(created_at=timezone.now() - timedelta(minutes=2))
     staff.post(URL, body(pid, delta=1))
     InventoryMovement.objects.filter(product_id=pid, delta=1).update(created_at=timezone.now() - timedelta(minutes=1))
