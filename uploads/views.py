@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import HasPerm
+from uploads import video
 from uploads.processing import check_video, process_image
 from uploads.refs import to_url
 
@@ -29,18 +30,16 @@ class UploadsView(APIView):
         if not FOLDER_RE.match(folder):
             raise ValidationError("This upload folder is not allowed.")
         if request.data.get("kind", "image") == "video":
-            ext = check_video(file)
-            content = file
+            path = video.store_upload(file, folder, check_video(file))
         else:
-            content, ext = process_image(file), "webp"
-        path = default_storage.save(f"{folder}/{uuid.uuid4().hex}.{ext}", content)
-        path = path.replace("\\", "/")
+            path = default_storage.save(f"{folder}/{uuid.uuid4().hex}.webp", process_image(file)).replace("\\", "/")
         return Response({"url": to_url(path), "path": path}, status=status.HTTP_201_CREATED)
 
     def delete(self, request):
         path = request.query_params.get("path", "")
         if not PATH_RE.match(path):
             raise ValidationError("This file path is not allowed.")
-        if default_storage.exists(path):
-            default_storage.delete(path)
+        for each in [path, *video.originals_of(path)]:
+            if default_storage.exists(each):
+                default_storage.delete(each)
         return Response({"ok": True})
